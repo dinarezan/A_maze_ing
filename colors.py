@@ -1,0 +1,100 @@
+class Colors:
+    def __init__(self):
+        self.reset = '\033[0m'
+
+        # Soft / Low-Intensity Text Colors (Muted Foreground)
+        self.black = '\033[30m'
+        self.red = '\033[31m'
+        self.green = '\033[32m'
+        self.yellow = '\033[33m'
+        self.blue = '\033[34m'
+        self.magenta = '\033[35m'
+        self.cyan = '\033[36m'
+        self.white = '\033[37m'
+        self.dark_grey = '\033[90m'
+
+        # Soft Background Colors (Crucial for low-contrast solid blocks)
+        self.bg_black = '\033[40m'
+        self.bg_red = '\033[41m'
+        self.bg_green = '\033[42m'
+        self.bg_yellow = '\033[43m'
+        self.bg_blue = '\033[44m'
+        self.bg_magenta = '\033[45m'
+        self.bg_cyan = '\033[46m'
+        self.bg_white = '\033[47m'
+
+        self._current_set_index = 0
+
+        # 6 Low-Contrast, Muted Themes
+        self.sets = [
+            # Set 0: Muted Forest & Earth (Soft Green vs Dark Grey)
+            {
+                'wall': 'white',
+                'pass': 'black',
+                'entry': 'cyan',
+                'exit': 'red',
+                '42': 'magenta',
+                'block': '██',  
+                'empty': '██'
+            },
+            # Set 1: Nord / Arctic Ice (Soft Slate Blue & Frozen Blue)
+            {
+                'wall': 'bg_blue',
+                'pass': 'bg_black',
+                'entry': 'bg_white',
+                'exit': 'bg_yellow',
+                '42': 'bg_magenta',
+                'block': '░░',
+                'empty': '  '
+            },
+            # Set 2: Desert Sand / Cappuccino (Warm, low-contrast browns/yellows)
+            {
+                'wall': 'bg_yellow',
+                'pass': 'bg_black',
+                'entry': 'bg_white',
+                'exit': 'bg_red',
+                '42': 'dark_grey',
+                'block': '░░',
+                'empty': '  '
+            },
+            # Set 3: Vintage Paper (Muted white walls, soft grey paths)
+            {
+                'wall': 'bg_white',
+                'pass': 'bg_black',
+                'entry': 'green',
+                'exit': 'bg_red',
+                '42': 'bg_magenta',
+                'block': '██',
+                'empty': '  '
+            },
+            # Set 4: Twilight Lavender (Soft purples and deep blues)
+            {
+                'wall': 'bg_magenta',
+                'pass': 'bg_black',
+                'entry': 'bg_cyan',
+                'exit': 'bg_yellow',
+                '42': 'bg_white',
+                'block': '░░',
+                'empty': '  '
+            },
+            # Set 5: Matrix Rain-washed (Ultra-low contrast dark greens/greys)
+            {
+                'wall': 'dark_grey', 
+                'pass': 'bg_black',
+                'entry': 'bg_green',
+                'exit': 'bg_red',
+                '42': 'bg_magenta',
+                'block': '▒▒', 
+                'empty': '  '
+            }
+        ]
+
+    def colorize(self, text, color_name):
+        """Add color to text/background and handle reset automatically"""
+        color_code = getattr(self, color_name.lower(), '')
+        return f"{color_code}{text}{self.reset}"
+
+    def change_color_set(self) -> dict[str, str]:
+        current_set = self.sets[self._current_set_index % len(self.sets)]
+        self._current_set_index += 1
+        return current_set

@@ -1,34 +1,9 @@
 from validator import configuration
+from colors import Colors
 import numpy as np
 from typing import Any
 import random
 import time
-
-# 0 1 2 3 4 5 6 7 8 width = 4 highest nx is 3
-# w c w c w c w c w
-# 1 1 1 1 1 1 1 1 1
-# 1 0 1 0 1 1 1 1 1
-# 1 0 0 0 1 1 1 1 1
-# 1 1 1 1 1 1 1 1 1
-# 1 1 1 1 1 1 1 1 1
-# 1 1 1 1 1 1 1 1 1
-
-class Colors:
-    def __init__(self):
-        # Regular colors
-        self.red = '\033[91m'
-        self.green = '\033[92m'
-        self.blue = '\033[94m'
-        self.yellow = '\033[93m'
-        self.magenta = '\033[95m'
-        self.cyan = '\033[96m'
-        self.white = '\033[97m'
-        self.reset = '\033[0m'
-    
-    def colorize(self, text, color):
-        """Add color to text and handle reset automatically"""
-        color_code = getattr(self, color.lower(), '')
-        return f"{color_code}{text}{self.reset}"
 
 
 class MazeGenerator:
@@ -44,6 +19,11 @@ class MazeGenerator:
         self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1), dtype=np.int8)
         self.animation = False
         self.pattern = []
+        self.colors = Colors()
+        self.color_set = self.colors.change_color_set()
+
+    def change_color_set(self) -> None:
+        self.color_set = self.colors.change_color_set()
 
     def animation_on_off(self) -> None:
         if self.animation is False:
@@ -82,11 +62,11 @@ class MazeGenerator:
         self.create_42_pattern()
         if not self.pattern:
             print("Maze size doesn't allow '42' pattern in the middle.")
-        if (2 * self.entry[0] + 1, 2 * self.entry[1] + 1) in self.pattern:
+        if (2 * self.entry[1] + 1, 2 * self.entry[0] + 1) in self.pattern:
             print("'42' pattern omitted beacuse the entry coordinates interfered")
             self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1), dtype=np.int8)
             self.pattern = []
-        if (2 * self.exit[0] + 1, 2 * self.exit[1] + 1) in self.pattern:
+        if (2 * self.exit[1] + 1, 2 * self.exit[0] + 1) in self.pattern:
             print("'42' pattern omitted beacuse the exit coordinates interfered")
             self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1), dtype=np.int8)
             self.pattern = []
@@ -99,7 +79,6 @@ class MazeGenerator:
             random.shuffle(directions)
             for dx, dy in directions:
                 nx, ny = x + dx, y + dy
-                # print(f"nx={nx} ny={ny} width={self.width} height={self.height} maze[{2 * nx + 1, 2 * ny + 1}]")
                 if nx >= 0 and (2 * nx + 1) < (self.width) * 2 and ny >= 0 and (ny * 2 + 1) < (self.height * 2) \
                     and self.maze[2 * nx + 1, 2 * ny + 1] == 1:
                         self.maze[2 * nx + 1, 2 * ny + 1] = 0 # nx, ny = 1, 0 maze[3, 1]
@@ -131,32 +110,50 @@ class MazeGenerator:
             f.write(f"\n{self.exit[0]},{self.exit[1]}")
 
     def render(self) -> None:
-        colors = Colors()
+        color_set = self.color_set
         for i in range(self.maze.shape[0]):
             for j in range(self.maze.shape[1]):
                 if self.maze[i, j] == 1:
-                    print(colors.colorize('██', 'white'), end='', flush=True)
+                    print(self.colors.colorize(color_set['block'], color_set['wall']), end='', flush=True)
                     if self.animation:
                         time.sleep(0.01)
                 elif i == self.entry[1] * 2 + 1 and j == self.entry[0] * 2 + 1:
-                    print(colors.colorize('██', 'green'), end='') #alternative '🬋🭬'
+                    print(self.colors.colorize(color_set['block'], color_set['entry']), end='')
                 elif i == self.exit[1] * 2 + 1 and j == self.exit[0] * 2 + 1:
-                    print(colors.colorize('██', 'red'), end='')  #alternative '🭮🬋'
+                    print(self.colors.colorize(color_set['empty'], color_set['exit']), end='')
                 elif (i, j) in self.pattern:
-                    print(colors.colorize('██', 'magenta'), end='', flush=True)
+                    print(self.colors.colorize(color_set['empty'], color_set['42']), end='', flush=True)
                     if self.animation:
                         time.sleep(0.01)
                 else:
-                    print('  ', end='', flush=True)
+                    print(self.colors.colorize(color_set['empty'], color_set['pass']), end='', flush=True)
                     if self.animation:
                         time.sleep(0.01)
             print('')
+        print("\n=== A-Maze-Ing===")
+        print("1 - Re-generate a new maze")
+        print("2 - Show/hide path from entry to exit")
+        print("3 - Change maze color set")
+        print("q - Quit")
+        choice = input("Choice: ")
+        if  choice == '1':
+            self.create_maze()
+            self.output_to_file()
+            self.render()
+        elif choice == '3':
+            self.change_color_set()
+            self.render()
+        elif choice == 'q':
+            exit()
 
 
-if __name__ == "__main__":
+def a_maze_ing():
     maze = MazeGenerator()
     maze.create_maze()
     maze.output_to_file()
     # maze.animation_on_off()
-    # maze.solve();
+    # maze.solve()
     maze.render()
+    
+if __name__ == "__main__":
+    a_maze_ing()
