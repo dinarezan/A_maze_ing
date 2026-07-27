@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from validator import configuration
 from colors import Colors
 import numpy as np
@@ -130,12 +131,16 @@ class MazeGenerator:
                     if self.animation:
                         time.sleep(0.01)
             print('')
-        print("\n=== A-Maze-Ing===")
-        print("1 - Re-generate a new maze")
-        print("2 - Show/hide path from entry to exit")
-        print("3 - Change maze color set")
-        print("q - Quit")
-        choice = input("Choice: ")
+            print("\n=== A-Maze-Ing===")
+            print("1 - Re-generate a new maze")
+            print("2 - Show/hide path from entry to exit")
+            print("3 - Change maze color set")
+            print("q - Quit")
+            self.user_prompt()
+
+
+    def user_prompt(self, carriage_return: str = '') -> None:
+        choice = input("\rChoice: ")
         if  choice == '1':
             self.create_maze()
             self.output_to_file()
@@ -145,6 +150,9 @@ class MazeGenerator:
             self.render()
         elif choice == 'q':
             exit()
+        else:
+            self.user_prompt('\r')
+
 
 
 def a_maze_ing():
