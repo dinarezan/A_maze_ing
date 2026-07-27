@@ -1,5 +1,5 @@
 class Colors:
-    def __init__(self):
+    def __init__(self) -> None:
         self.reset = '\033[0m'
 
         # Soft / Low-Intensity Text Colors (Muted Foreground)
@@ -34,7 +34,7 @@ class Colors:
                 'entry': 'cyan',
                 'exit': 'red',
                 '42': 'magenta',
-                'block': '██',  
+                'block': '██',
                 'empty': '██'
             },
             # Set 1: Nord / Arctic Ice (Soft Slate Blue & Frozen Blue)
@@ -47,7 +47,7 @@ class Colors:
                 'block': '░░',
                 'empty': '  '
             },
-            # Set 2: Desert Sand / Cappuccino (Warm, low-contrast browns/yellows)
+            # Set 2: Desert Sand (Warm, low-contrast browns/yellows)
             {
                 'wall': 'bg_yellow',
                 'pass': 'bg_black',
@@ -79,17 +79,17 @@ class Colors:
             },
             # Set 5: Matrix Rain-washed (Ultra-low contrast dark greens/greys)
             {
-                'wall': 'dark_grey', 
+                'wall': 'dark_grey',
                 'pass': 'bg_black',
                 'entry': 'bg_green',
                 'exit': 'bg_red',
                 '42': 'bg_magenta',
-                'block': '▒▒', 
+                'block': '▒▒',
                 'empty': '  '
             }
         ]
 
-    def colorize(self, text, color_name):
+    def colorize(self, text: str, color_name: str) -> str:
         """Add color to text/background and handle reset automatically"""
         color_code = getattr(self, color_name.lower(), '')
         return f"{color_code}{text}{self.reset}"

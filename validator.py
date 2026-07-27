@@ -1,17 +1,17 @@
-from enum import Enum
 from pydantic import BaseModel, Field, model_validator, ValidationError
 from typing import Any
 from typing_extensions import Self
 
+
 def read_config(file: str) -> dict[str, Any]:
-    config: dict = {}
+    config: dict[str, Any] = {}
     with open(file) as f:
-        lines =  f.readlines()
+        lines = f.readlines()
     for line in lines:
         pair = line.split(sep='=')
         if len(pair) != 2:
-            raise Exception("Provide a key value pair formated the following way:"
-                            "KEY=value")
+            raise Exception("Provide a key value pair formated the "
+                            "following way: KEY=value")
         config[pair[0].lower()] = pair[1].strip('\n')
     return config
 
@@ -21,7 +21,7 @@ class Validator(BaseModel):
     height: int = Field(ge=1, le=200)
     entry: tuple[int, int]
     exit: tuple[int, int]
-    output_file: str 
+    output_file: str
     perfect: bool
 
     @model_validator(mode='before')
@@ -32,7 +32,8 @@ class Validator(BaseModel):
             if key in data and isinstance(data[key], str):
                 coor = data[key].split(',')
                 if len(coor) != 2:
-                    raise ValueError(f"{key.capitalize()} coordinates must consist of 2 integers")
+                    raise ValueError(f"{key.capitalize()} coordinates "
+                                     "must consist of 2 integers")
                 new = list(map(int, coor))
                 data[key] = (new[0], new[1])
         return data
@@ -48,9 +49,9 @@ class Validator(BaseModel):
             if len(name) != 2:
                 raise ValueError("Invalid output file name")
             if name[1] != 'txt':
-                raise ValueError("Only .txt format for output file is supported.")
+                raise ValueError("Only .txt format for output"
+                                 " file is supported.")
         return self
-
 
     @model_validator(mode='after')
     def coordinates(self) -> Self:
@@ -59,17 +60,19 @@ class Validator(BaseModel):
         if a < 0 or b < 0:
             raise ValueError("Entry coordinates have to be positive.")
         if a >= self.width or b >= self.height:
-            raise ValueError("Entry coordinates have to be within the size of the maze")
+            raise ValueError("Entry coordinates have to be within"
+                             " the size of the maze")
         if c < 0 or d < 0:
             raise ValueError("Exit coordinates have to be positive.")
         if c >= self.width or d >= self.height:
-            raise ValueError("Exit coordinates have to be within the size of the maze")
+            raise ValueError("Exit coordinates have to be within"
+                             " the size of the maze")
         if self.entry == self.exit:
             raise ValueError("Entry and Exit coordinates should differ.")
         return self
 
 
-def configuration(file: str) -> dict[str, Any]:
+def configuration(file: str) -> dict[str, Any] | None:
     try:
         config = read_config(file)
         validator = Validator(**config)
@@ -82,5 +85,7 @@ def configuration(file: str) -> dict[str, Any]:
             field_name = " -> ".join(str(loc) for loc in error['loc'])
             raw_msg = error['msg']
             print(f"{field_name}: {raw_msg}")
+        return None
     except Exception as e:
         print(e)
+        return None
