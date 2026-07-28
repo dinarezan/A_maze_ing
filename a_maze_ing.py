@@ -18,13 +18,15 @@ class MazeGenerator:
 
     def __init__(self) -> None:
         if not self.config:
-            raise ValueError("Unable to create configuration from the provided file.")
+            raise ValueError("Unable to create configuration \
+                              from the provided file.")
         self.height = self.config['width']
         self.width = self.config['height']
         self.entry = self.config['entry']
         self.exit = self.config['exit']
         self.output_file = self.config['output_file']
-        self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1), dtype=np.int8)
+        self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1),
+                            dtype=np.int8)
         self.new_pattern = False
         self.animation = False
         self.stages: list[ndarray[tuple[int, int], np.dtype[np.int8]]] = []
@@ -68,19 +70,24 @@ class MazeGenerator:
             self.maze[x, y] = 0
 
     def create_maze(self) -> ndarray[tuple[int, int], np.dtype[np.int8]]:
-        self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1), dtype=np.int8)
+        self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1),
+                            dtype=np.int8)
         self.stages.clear()
         self.create_42_pattern()
         self.stages.append(self.maze.copy())
         if not self.pattern:
             print("Maze size doesn't allow '42' pattern in the middle.")
         if (2 * self.entry[1] + 1, 2 * self.entry[0] + 1) in self.pattern:
-            print("'42' pattern omitted beacuse the entry coordinates interfered")
-            self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1), dtype=np.int8)
+            print("'42' pattern omitted beacuse the entry \
+                  coordinates interferred")
+            self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1),
+                                dtype=np.int8)
             self.pattern = []
         if (2 * self.exit[1] + 1, 2 * self.exit[0] + 1) in self.pattern:
-            print("'42' pattern omitted beacuse the exit coordinates interfered")
-            self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1), dtype=np.int8)
+            print("'42' pattern omitted beacuse the exit \
+                  coordinates interferred")
+            self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1),
+                                dtype=np.int8)
             self.pattern = []
         x, y = (0, 0)
         self.maze[2 * x + 1, 2 * y + 1] = 0
@@ -135,15 +142,22 @@ class MazeGenerator:
             for i in range(maze.shape[0]):
                 for j in range(maze.shape[1]):
                     if maze[i, j] == 1:
-                        print(self.colors.colorize(color_set['block'], color_set['wall']), end='', flush=True)
-                    elif i == self.entry[1] * 2 + 1 and j == self.entry[0] * 2 + 1:
-                        print(self.colors.colorize(color_set['block'], color_set['entry']), end='')
-                    elif i == self.exit[1] * 2 + 1 and j == self.exit[0] * 2 + 1:
-                        print(self.colors.colorize(color_set['empty'], color_set['exit']), end='')
+                        print(self.colors.colorize(color_set['block'],
+                              color_set['wall']), end='', flush=True)
+                    elif i == self.entry[1] * 2 + 1 and \
+                            j == self.entry[0] * 2 + 1:
+                        print(self.colors.colorize(color_set['block'],
+                              color_set['entry']), end='')
+                    elif i == self.exit[1] * 2 + 1 and \
+                            j == self.exit[0] * 2 + 1:
+                        print(self.colors.colorize(color_set['empty'],
+                              color_set['exit']), end='')
                     elif (i, j) in self.pattern:
-                        print(self.colors.colorize(color_set['empty'], color_set['42']), end='', flush=True)
+                        print(self.colors.colorize(color_set['empty'],
+                              color_set['42']), end='', flush=True)
                     else:
-                        print(self.colors.colorize(color_set['empty'], color_set['pass']), end='', flush=True)
+                        print(self.colors.colorize(color_set['empty'],
+                              color_set['pass']), end='', flush=True)
                 print('')
 
         if self.animation is True:
@@ -184,13 +198,17 @@ class MazeGenerator:
             self.animation = False
             self.render()
 
+    def solve_maze(self) -> None:
+        
+
+
 
 def a_maze_ing() -> None:
     try:
         maze = MazeGenerator()
         maze.create_maze()
         maze.output_to_file()
-        # maze.solve()
+        maze.solve_maze()
         maze.render()
     except Exception as e:
         print(e)

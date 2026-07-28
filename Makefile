@@ -6,32 +6,28 @@
 #    By: kri- <kri-@student.42.fr>                  +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/07/28 14:03:33 by kri-              #+#    #+#              #
-#    Updated: 2026/07/28 15:02:08 by kri-             ###   ########.fr        #
+#    Updated: 2026/07/28 16:58:30 by kri-             ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
-VENV        := mazeenv
-PYTHON      := $(VENV)/bin/python
-PIP         := $(VENV)/bin/pip
-MAIN        := a_maze_ing.py
-CONFIG      ?= config.txt
+PYTHON := python3
+VENV := mazeenv
+VENV_PYTHON := $(VENV)/bin/python
+
+MAIN := a_maze_ing.py
+CONFIG ?= config.txt
 REQUIREMENTS := requirements.txt
 
-.PHONY: install run debug clean lint lint-strict venv
+install:
+	$(PYTHON) -m venv $(VENV)
+	$(VENV_PYTHON) -m pip install --upgrade pip
+	$(VENV_PYTHON) -m pip install -r $(REQUIREMENTS)
 
-venv:
-	python3 -m venv $(VENV)
+run:
+	$(VENV_PYTHON) $(MAIN) $(CONFIG)
 
-install: venv
-	$(PYTHON) -m pip install --upgrade pip
-	$(PIP) install -r $(REQUIREMENTS)
-	$(PIP) install flake8
-
-run: install
-	$(PYTHON) $(MAIN) $(CONFIG)
-
-debug: install
-	$(PYTHON) -m pdb $(MAIN) $(CONFIG)
+debug:
+	$(VENV_PYTHON) -m pdb $(MAIN) $(CONFIG)
 
 clean:
 	find . -type d -name "__pycache__" -prune -exec rm -rf {} +
@@ -43,14 +39,20 @@ clean:
 clean-venv:
 	test -n "$(VENV)" && test "$(VENV)" != "/" && rm -rf "$(VENV)"
 
-lint: install
-	$(VENV)/bin/flake8 .
-	$(VENV)/bin/mypy . --warn-return-any \
+lint:
+	$(VENV_PYTHON) -m flake8 . --exclude=$(VENV)
+	$(VENV_PYTHON) -m mypy . \
+						--exclude '^$(VENV)/' \
+						--warn-return-any \
 						--warn-unused-ignores \
 						--ignore-missing-imports \
 						--disallow-untyped-defs \
 						--check-untyped-defs
 
-lint-strict: install
-	$(VENV)/bin/flake8 .
-	$(VENV)/bin/mypy . --strict
+lint-strict:
+	$(VENV_PYTHON) -m flake8 . --exclude=$(VENV)
+	$(VENV_PYTHON) -m mypy . \
+						--exclude '^$(VENV)/' \
+						--strict
+
+.PHONY: install run debug clean clean-venv lint lint-strict
