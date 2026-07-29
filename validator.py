@@ -23,6 +23,7 @@ class Validator(BaseModel):
     exit: tuple[int, int]
     output_file: str
     perfect: bool
+    seed: int = Field(ge=0)
 
     @model_validator(mode='before')
     @classmethod

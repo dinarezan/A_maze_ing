@@ -29,6 +29,7 @@ class MazeGenerator:
         self.animation = False
         self.stages: list[ndarray[tuple[int, int], np.dtype[np.int8]]] = []
         self.pattern: list[tuple[int, int]] = []
+        self.solution: list[tuple[int, int]] = []
         self.colors = Colors()
         self.color_set = self.colors.change_color_set()
 
