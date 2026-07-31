@@ -6,7 +6,7 @@
 #    By: kri- <kri-@student.42.fr>                  +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/07/28 14:03:33 by kri-              #+#    #+#              #
-#    Updated: 2026/07/31 16:54:50 by kri-             ###   ########.fr        #
+#    Updated: 2026/07/31 17:23:13 by kri-             ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -29,7 +29,7 @@ run:
 debug:
 	$(VENV_PYTHON) -m pdb $(MAIN) $(CONFIG)
 
-clean:
+clean: clean-venv
 	find . -type d -name "__pycache__" -prune -exec rm -rf {} +
 	find . -type d -name ".mypy_cache" -prune -exec rm -rf {} +
 	find . -type d -name ".pytest_cache" -prune -exec rm -rf {} +

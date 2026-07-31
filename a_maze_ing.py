@@ -21,8 +21,8 @@ class MazeGenerator:
         if not self.config:
             raise ValueError("Unable to create configuration \
                               from the provided file.")
-        self.height = self.config['width']
-        self.width = self.config['height']
+        self.height = self.config['height']
+        self.width = self.config['width']
         self.entry = self.config['entry']
         self.exit = self.config['exit']
         self.output_file = self.config['output_file']
@@ -45,6 +45,12 @@ class MazeGenerator:
             self.animation = True
         else:
             self.animation = False
+
+    def show_or_hide_path(self) -> None:
+        if self.show_path is True:
+            self.show_path = False
+        else:
+            self.show_path = True
 
     def create_42_pattern(self) -> None:
         if self.maze.shape[1] <= 17 or self.maze.shape[0] <= 13:
@@ -125,10 +131,11 @@ class MazeGenerator:
                 ik = i * 2 + 1
                 for j in range(0, self.height):
                     jk = 2 * j + 1
-                    cell_WSEN = (self.maze[ik, jk - 1] << 3) + (self.maze[ik + 1, jk] << 2) + \
-                        (self.maze[ik, jk + 1] << 1) + self.maze[ik - 1, jk]
-                    cell = hex(cell_WSEN)[2:].upper()
-                    f.write(cell)
+                    cell = (self.maze[ik, jk - 1] << 3) + \
+                        (self.maze[ik + 1, jk] << 2) + \
+                        (self.maze[ik, jk + 1] << 1) + \
+                        self.maze[ik - 1, jk]
+                    f.write(hex(cell)[2:].upper())
                 f.write('\n')
             f.write(f"\n{self.entry[0]},{self.entry[1]}")
             f.write(f"\n{self.exit[0]},{self.exit[1]}")
@@ -147,16 +154,17 @@ class MazeGenerator:
                             j == self.entry[0] * 2 + 1:
                         print(self.colors.colorize(color_set['block'],
                               color_set['entry']), end='')
+                    elif (i, j) in self.pattern:
+                        print(self.colors.colorize(color_set['empty'],
+                              color_set['42']), end='', flush=True)
                     elif i == self.exit[1] * 2 + 1 and \
                             j == self.exit[0] * 2 + 1:
                         print(self.colors.colorize(color_set['empty'],
                               color_set['exit']), end='')
-                    elif (i, j) in self.pattern:
-                        print(self.colors.colorize(color_set['empty'],
+                    elif (i, j) in self.shortest_path and \
+                            self.show_path is True:
+                        print(self.colors.colorize(color_set['path'],
                               color_set['42']), end='', flush=True)
-                    elif (i, j) in self.shortest_path:
-                            print(self.colors.colorize(color_set['path'],
-                                    color_set['42']), end='', flush=True)
                     else:
                         print(self.colors.colorize(color_set['empty'],
                               color_set['pass']), end='', flush=True)
@@ -185,6 +193,10 @@ class MazeGenerator:
             self.create_maze()
             self.output_to_file()
             self.render()
+        elif choice == '2':
+            subprocess.run('clear')
+            self.show_or_hide_path()
+            self.render()
         elif choice == '3':
             subprocess.run('clear')
             self.change_color_set()
@@ -210,33 +222,58 @@ class MazeGenerator:
         BFS guarantees the shortest path between the maze
         entry and exit.
         """
-        xstart, ystart = self.entry
-        end = self.exit
         queue = deque([self.entry])
-        visited: set[tuple[int, int]] = set()
+        visited: set[tuple[int, int]] = {self.entry}
         self.shortest_path.clear()
+        directions = [(0, 1), (1, 0), (-1, 0), (0, -1)]
+        parent = {}
+
+        def in_bounds(self, x: int, y: int) -> bool:
+            """
+            Check whether coordinates are inside maze bounds.
+            """
+            if 0 <= x < self.width and 0 <= y < self.height:
+                return True
+            return False
         while queue:
-            
+            x, y = queue.popleft()
+            if (x, y) == self.exit:
+                break
+            for dx, dy in directions:
+                # Check whether a path exists in the given direction.
+                if (x, y) & (dx,dy)
+                    nx = x + dx
+                    ny = y + dy
+
+                    if in_bounds(self, nx, ny) and (nx, ny) not in visited:
+                        visited.add((nx, ny))
+                        parent[(nx, ny)] = (x, y)
+                        queue.append((nx, ny))
+        current = self.exit
+
+        if self.exit not in parent:
+            raise Exception("No path found")
+
+        while current != self.entry:
+            self.shortest_path.append(current)
+            current = parent[current]
+
+        self.shortest_path.append(self.entry)
+        self.shortest_path.reverse()
 
     def find_path_directions(self) -> str:
 
-        path_direction: list[str] = ["\nnot init"]
-        # path_direction: str = ""
+        path_direction: list[str] = ["\n"]
+        directions: dict[tuple[int, int], str] = {(1, 0): "E",
+                                                  (-1, 0): "W",
+                                                  (0, 1): "S",
+                                                  (0, -1): "N"}
         for i in range(1, len(self.shortest_path)):
             x1, y1 = self.shortest_path[i - 1]
             x2, y2 = self.shortest_path[i]
 
-            dx = x2 - x1
-            dy = y2 - y1
-            if dx == 1:
-                path_direction.append("E")
-            elif dx == -1:
-                path_direction.append("W")
-            elif dy == 1:
-                path_direction.append("S")
-            elif dy == -1:
-                path_direction.append("N")
-
+            dx, dy = x2 - x1, y2 - y1
+            path_direction.append(directions[(dx, dy)])
         # return path_direction
         return "".join(path_direction)
 
