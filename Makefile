@@ -6,7 +6,7 @@
 #    By: kri- <kri-@student.42.fr>                  +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/07/28 14:03:33 by kri-              #+#    #+#              #
-#    Updated: 2026/07/29 15:24:56 by kri-             ###   ########.fr        #
+#    Updated: 2026/07/31 16:54:50 by kri-             ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -51,5 +51,8 @@ lint:
 lint-strict:
 	$(VENV_PYTHON) -m flake8 . --exclude=$(VENV)
 	$(VENV_PYTHON) -m mypy . --exclude '^$(VENV)/' --strict
+
+# build-pkg:
+# 	$(PYTHON) -m build
 
 .PHONY: install run debug clean clean-venv lint lint-strict

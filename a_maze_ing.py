@@ -33,6 +33,7 @@ class MazeGenerator:
         self.stages: list[ndarray[tuple[int, int], np.dtype[np.int8]]] = []
         self.pattern: list[tuple[int, int]] = []
         self.shortest_path: list[tuple[int, int]] = []
+        self.show_path: bool = True
         self.colors = Colors()
         self.color_set = self.colors.change_color_set()
 
@@ -119,23 +120,19 @@ class MazeGenerator:
         return self.maze
 
     def output_to_file(self) -> None:
-        HEXA_MAP = {'0000': '0', '0001': '1', '0010': '2', '0011': '3',
-                    '0100': '4', '0101': '5', '0110': '6', '0111': '7',
-                    '1000': '8', '1001': '9', '1010': 'A', '1011': 'B',
-                    '1100': 'C', '1101': 'D', '1110': 'E', '1111': 'F'}
         with open(self.output_file, 'w') as f:
             for i in range(0, self.width):
                 ik = i * 2 + 1
                 for j in range(0, self.height):
                     jk = 2 * j + 1
-                    cell_WSEN = str(self.maze[ik, jk - 1]) + \
-                        str(self.maze[ik + 1, jk]) + \
-                        str(self.maze[ik, jk + 1]) + str(self.maze[ik - 1, jk])
-                    cell = HEXA_MAP[cell_WSEN]
+                    cell_WSEN = (self.maze[ik, jk - 1] << 3) + (self.maze[ik + 1, jk] << 2) + \
+                        (self.maze[ik, jk + 1] << 1) + self.maze[ik - 1, jk]
+                    cell = hex(cell_WSEN)[2:].upper()
                     f.write(cell)
                 f.write('\n')
             f.write(f"\n{self.entry[0]},{self.entry[1]}")
             f.write(f"\n{self.exit[0]},{self.exit[1]}")
+            f.write(self.find_path_directions())
 
     def render(self) -> None:
         color_set = self.color_set
@@ -157,6 +154,9 @@ class MazeGenerator:
                     elif (i, j) in self.pattern:
                         print(self.colors.colorize(color_set['empty'],
                               color_set['42']), end='', flush=True)
+                    elif (i, j) in self.shortest_path:
+                            print(self.colors.colorize(color_set['path'],
+                                    color_set['42']), end='', flush=True)
                     else:
                         print(self.colors.colorize(color_set['empty'],
                               color_set['pass']), end='', flush=True)
@@ -169,7 +169,7 @@ class MazeGenerator:
                 time.sleep(0.01)
         else:
             render_step(self.maze)
-        self.user_prompt()
+        # self.user_prompt()
 
     def user_prompt(self) -> None:
         print("\n=== A-Maze-Ing===")
@@ -200,19 +200,45 @@ class MazeGenerator:
             self.animation = False
             self.render()
 
+    def print_maze(self) -> None:
+        print(self.maze)
+
     def solve_maze(self) -> None:
         """
-        Solve the maze using Breadth-First Search (BFS).
+        Solving the maze using Breadth-First Search (BFS).
 
         BFS guarantees the shortest path between the maze
         entry and exit.
         """
-        start = self.entry
+        xstart, ystart = self.entry
         end = self.exit
-        queue = deque([start])
+        queue = deque([self.entry])
         visited: set[tuple[int, int]] = set()
-        
+        self.shortest_path.clear()
+        while queue:
+            
 
+    def find_path_directions(self) -> str:
+
+        path_direction: list[str] = ["\nnot init"]
+        # path_direction: str = ""
+        for i in range(1, len(self.shortest_path)):
+            x1, y1 = self.shortest_path[i - 1]
+            x2, y2 = self.shortest_path[i]
+
+            dx = x2 - x1
+            dy = y2 - y1
+            if dx == 1:
+                path_direction.append("E")
+            elif dx == -1:
+                path_direction.append("W")
+            elif dy == 1:
+                path_direction.append("S")
+            elif dy == -1:
+                path_direction.append("N")
+
+        # return path_direction
+        return "".join(path_direction)
 
 
 def a_maze_ing() -> None:
@@ -220,7 +246,8 @@ def a_maze_ing() -> None:
         maze = MazeGenerator()
         maze.create_maze()
         maze.output_to_file()
-        #maze.solve_maze()
+        # maze.print_maze()
+        # maze.solve_maze()
         maze.render()
     except Exception as e:
         print(e)
