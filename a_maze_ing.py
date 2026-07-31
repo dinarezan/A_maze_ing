@@ -26,6 +26,7 @@ class MazeGenerator:
         self.entry = self.config['entry']
         self.exit = self.config['exit']
         self.output_file = self.config['output_file']
+        self.seed = self.config['seed']
         self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1),
                             dtype=np.int8)
         self.new_pattern = False
@@ -102,10 +103,11 @@ class MazeGenerator:
         self.maze[2 * x + 1, 2 * y + 1] = 0
         self.stages.append(self.maze.copy())
         stack = [(x, y)]
+        rng = random.Random(self.seed)
         while len(stack) > 0:
             x, y = stack[-1]
             directions = [(0, 1), (1, 0), (-1, 0), (0, -1)]
-            random.shuffle(directions)
+            rng.shuffle(directions)
             for dx, dy in directions:
                 nx, ny = x + dx, y + dy
                 if nx >= 0 and (2 * nx + 1) < (self.width) * 2 \
