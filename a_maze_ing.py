@@ -3,6 +3,7 @@ from colors import Colors
 import numpy as np
 from typing import Any
 from numpy import ndarray
+from collections import deque
 import random
 import time
 import sys
@@ -31,6 +32,7 @@ class MazeGenerator:
         self.animation = False
         self.stages: list[ndarray[tuple[int, int], np.dtype[np.int8]]] = []
         self.pattern: list[tuple[int, int]] = []
+        self.shortest_path: list[tuple[int, int]] = []
         self.colors = Colors()
         self.color_set = self.colors.change_color_set()
 
@@ -199,6 +201,16 @@ class MazeGenerator:
             self.render()
 
     def solve_maze(self) -> None:
+        """
+        Solve the maze using Breadth-First Search (BFS).
+
+        BFS guarantees the shortest path between the maze
+        entry and exit.
+        """
+        start = self.entry
+        end = self.exit
+        queue = deque([start])
+        visited: set[tuple[int, int]] = set()
         
 
 
@@ -208,7 +220,7 @@ def a_maze_ing() -> None:
         maze = MazeGenerator()
         maze.create_maze()
         maze.output_to_file()
-        maze.solve_maze()
+        #maze.solve_maze()
         maze.render()
     except Exception as e:
         print(e)

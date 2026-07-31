@@ -6,13 +6,13 @@
 #    By: kri- <kri-@student.42.fr>                  +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/07/28 14:03:33 by kri-              #+#    #+#              #
-#    Updated: 2026/07/28 16:58:30 by kri-             ###   ########.fr        #
+#    Updated: 2026/07/29 15:24:56 by kri-             ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
 PYTHON := python3
 VENV := mazeenv
-VENV_PYTHON := $(VENV)/bin/python
+VENV_PYTHON := $(VENV)/bin/python3
 
 MAIN := a_maze_ing.py
 CONFIG ?= config.txt
@@ -23,7 +23,7 @@ install:
 	$(VENV_PYTHON) -m pip install --upgrade pip
 	$(VENV_PYTHON) -m pip install -r $(REQUIREMENTS)
 
-run:
+run: 
 	$(VENV_PYTHON) $(MAIN) $(CONFIG)
 
 debug:
@@ -41,18 +41,15 @@ clean-venv:
 
 lint:
 	$(VENV_PYTHON) -m flake8 . --exclude=$(VENV)
-	$(VENV_PYTHON) -m mypy . \
-						--exclude '^$(VENV)/' \
-						--warn-return-any \
-						--warn-unused-ignores \
-						--ignore-missing-imports \
-						--disallow-untyped-defs \
-						--check-untyped-defs
+	$(VENV_PYTHON) -m mypy . --exclude '^$(VENV)/' \
+							--warn-return-any \
+							--warn-unused-ignores \
+							--ignore-missing-imports \
+							--disallow-untyped-defs \
+							--check-untyped-defs
 
 lint-strict:
 	$(VENV_PYTHON) -m flake8 . --exclude=$(VENV)
-	$(VENV_PYTHON) -m mypy . \
-						--exclude '^$(VENV)/' \
-						--strict
+	$(VENV_PYTHON) -m mypy . --exclude '^$(VENV)/' --strict
 
 .PHONY: install run debug clean clean-venv lint lint-strict
