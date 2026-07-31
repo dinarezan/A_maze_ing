@@ -34,7 +34,7 @@ class Colors:
                 'entry': 'cyan',
                 'exit': 'red',
                 '42': 'magenta',
-                'path': '●',
+                'path': '🔵',
                 'block': '██',
                 'empty': '██'
             },
@@ -45,7 +45,7 @@ class Colors:
                 'entry': 'bg_white',
                 'exit': 'bg_yellow',
                 '42': 'bg_magenta',
-                'path': '●',
+                'path': '🔵',
                 'block': '░░',
                 'empty': '  '
             },
@@ -56,7 +56,7 @@ class Colors:
                 'entry': 'bg_white',
                 'exit': 'bg_red',
                 '42': 'dark_grey',
-                'path': '●',
+                'path': '🔵',
                 'block': '░░',
                 'empty': '  '
             },
@@ -67,7 +67,7 @@ class Colors:
                 'entry': 'green',
                 'exit': 'bg_red',
                 '42': 'bg_magenta',
-                'path': '●',
+                'path': '🔵',
                 'block': '██',
                 'empty': '  '
             },
@@ -78,7 +78,7 @@ class Colors:
                 'entry': 'bg_cyan',
                 'exit': 'bg_yellow',
                 '42': 'bg_white',
-                'path': '●',
+                'path': '🔵',
                 'block': '░░',
                 'empty': '  '
             },
@@ -89,7 +89,7 @@ class Colors:
                 'entry': 'bg_green',
                 'exit': 'bg_red',
                 '42': 'bg_magenta',
-                'path': '●',
+                'path': '🔵',
                 'block': '▒▒',
                 'empty': '  '
             }

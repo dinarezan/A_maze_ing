@@ -21,8 +21,8 @@ class MazeGenerator:
         if not self.config:
             raise ValueError("Unable to create configuration \
                               from the provided file.")
-        self.height = self.config['height']
-        self.width = self.config['width']
+        self.height = self.config['width']
+        self.width = self.config['height']
         self.entry = self.config['entry']
         self.exit = self.config['exit']
         self.output_file = self.config['output_file']
@@ -226,37 +226,40 @@ class MazeGenerator:
         visited: set[tuple[int, int]] = {self.entry}
         self.shortest_path.clear()
         directions = [(0, 1), (1, 0), (-1, 0), (0, -1)]
-        parent = {}
+        parent: dict[tuple[int, int], tuple[int, int]] = {}
 
-        def in_bounds(self, x: int, y: int) -> bool:
-            """
-            Check whether coordinates are inside maze bounds.
-            """
-            if 0 <= x < self.width and 0 <= y < self.height:
-                return True
-            return False
+        # def in_bounds(x: int, y: int) -> bool:
+        #    """
+        #    Check whether coordinates are inside maze bounds.
+        #    """
+        #    if 0 <= x < self.height and 0 <= y < self.width:
+        #        return True
+        #    return False
         while queue:
             x, y = queue.popleft()
             if (x, y) == self.exit:
                 break
             for dx, dy in directions:
-                # Check whether a path exists in the given direction.
-                if (x, y) & (dx,dy)
-                    nx = x + dx
-                    ny = y + dy
+                nx = x + dx
+                ny = y + dy
 
-                    if in_bounds(self, nx, ny) and (nx, ny) not in visited:
-                        visited.add((nx, ny))
-                        parent[(nx, ny)] = (x, y)
-                        queue.append((nx, ny))
-        current = self.exit
+                if ((nx, ny) not in visited
+                    and 0 <= nx < self.height
+                    and 0 <= ny < self.width
+                    # and in_bounds(nx, ny)
+                    and self.maze[2 * y + 1 + dy,
+                                  2 * x + 1 + dx] == 0):
+                    visited.add((nx, ny))
+                    parent[(nx, ny)] = (x, y)
+                    queue.append((nx, ny))
 
+        pos = self.exit
         if self.exit not in parent:
-            raise Exception("No path found")
+            raise Exception("No path exists between entry and exit")
 
-        while current != self.entry:
-            self.shortest_path.append(current)
-            current = parent[current]
+        while pos != self.entry:
+            self.shortest_path.append(pos)
+            pos = parent[pos]
 
         self.shortest_path.append(self.entry)
         self.shortest_path.reverse()
@@ -282,10 +285,10 @@ def a_maze_ing() -> None:
     try:
         maze = MazeGenerator()
         maze.create_maze()
-        maze.output_to_file()
         # maze.print_maze()
-        # maze.solve_maze()
+        maze.solve_maze()
         maze.render()
+        maze.output_to_file()
     except Exception as e:
         print(e)
 

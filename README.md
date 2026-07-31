@@ -73,7 +73,8 @@ PERFECT=True
 | ENTRY       | Entry point (x,y)      |
 | EXIT        | Exit point (x,y)       |
 | OUTPUT_FILE | Output file name       |
-| PERFECT     | Is the maze perfect ?  |
+| PERFECT     | Only one solution path possible  |
+| SEED		  | Maze reproducability via integer number |
 
 ## Algorithms
 
