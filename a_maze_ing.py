@@ -34,7 +34,7 @@ class MazeGenerator:
         self.stages: list[ndarray[tuple[int, int], np.dtype[np.int8]]] = []
         self.pattern: list[tuple[int, int]] = []
         self.path_positions: set[tuple[int, int]] = set()
-        self.path_directions: str = "\n"
+        self.path_directions: str
         self.show_path: bool = False
         self.colors = Colors()
         self.color_set = self.colors.change_color_set()
@@ -45,6 +45,7 @@ class MazeGenerator:
     def animation_on_off(self) -> None:
         if self.animation is False:
             self.animation = True
+            self.show_path = False
         else:
             self.animation = False
 
@@ -53,6 +54,7 @@ class MazeGenerator:
             self.show_path = False
         else:
             self.show_path = True
+            self.animation = False
 
     def create_42_pattern(self) -> None:
         if self.maze.shape[1] <= 17 or self.maze.shape[0] <= 13:
@@ -202,6 +204,7 @@ class MazeGenerator:
             self.render()
         elif choice == '3':
             subprocess.run('clear')
+            self.show_path = False
             self.change_color_set()
             self.render()
         elif choice == '4':
@@ -224,6 +227,7 @@ class MazeGenerator:
                                                   (-1, 0): "W",
                                                   (0, 1): "S",
                                                   (0, -1): "N"}
+        self.path_directions = "\n"
         for i in range(1, len(path)):
             x1, y1 = path[i - 1]
             x2, y2 = path[i]
@@ -295,8 +299,8 @@ def a_maze_ing() -> None:
         maze.create_maze()
         # maze.print_maze()
         maze.solve_maze()
-        maze.render()
         maze.output_to_file()
+        maze.render()
     except Exception as e:
         print(e)
 
