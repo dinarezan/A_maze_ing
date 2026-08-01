@@ -36,62 +36,74 @@ class Colors:
                 '42': 'magenta',
                 'path': '🔵',
                 'block': '██',
-                'empty': '██'
+                'empty': '██',
+                'start': '🐢',
+                'end': '🎁'
             },
             # Set 1: Nord / Arctic Ice (Soft Slate Blue & Frozen Blue)
             {
-                'wall': 'bg_blue',
+                'wall': 'bg_green',
                 'pass': 'bg_black',
-                'entry': 'bg_white',
-                'exit': 'bg_yellow',
-                '42': 'bg_magenta',
+                'entry': 'bg_black',
+                'exit': 'bg_black',
+                '42': 'bg_blue',
                 'path': '🔵',
                 'block': '░░',
-                'empty': '  '
+                'empty': '  ',
+                'start': '🐇',
+                'end': '🥕'
             },
             # Set 2: Desert Sand (Warm, low-contrast browns/yellows)
             {
                 'wall': 'bg_yellow',
-                'pass': 'bg_black',
-                'entry': 'bg_white',
-                'exit': 'bg_red',
-                '42': 'dark_grey',
+                'pass': 'dark_grey',
+                'entry': 'bg_black',
+                'exit': 'bg_black',
+                '42': 'bg_black',
                 'path': '🔵',
                 'block': '░░',
-                'empty': '  '
+                'empty': '  ',
+                'start': '🔑',
+                'end': '🔒'
             },
             # Set 3: Vintage Paper (Muted white walls, soft grey paths)
             {
                 'wall': 'bg_white',
                 'pass': 'bg_black',
                 'entry': 'green',
-                'exit': 'bg_red',
+                'exit': 'bg_black',
                 '42': 'bg_magenta',
                 'path': '🔵',
                 'block': '██',
-                'empty': '  '
+                'empty': '  ',
+                'start': '🐥',
+                'end': '🐛'
             },
             # Set 4: Twilight Lavender (Soft purples and deep blues)
             {
                 'wall': 'bg_magenta',
                 'pass': 'bg_black',
-                'entry': 'bg_cyan',
-                'exit': 'bg_yellow',
+                'entry': 'bg_white',
+                'exit': 'bg_white',
                 '42': 'bg_white',
                 'path': '🔵',
                 'block': '░░',
-                'empty': '  '
+                'empty': '  ',
+                'start': '⏩',
+                'end': '🔴'
             },
             # Set 5: Matrix Rain-washed (Ultra-low contrast dark greens/greys)
             {
                 'wall': 'dark_grey',
                 'pass': 'bg_black',
                 'entry': 'bg_green',
-                'exit': 'bg_red',
+                'exit': 'bg_cyan',
                 '42': 'bg_magenta',
                 'path': '🔵',
                 'block': '▒▒',
-                'empty': '  '
+                'empty': '  ',
+                'start': '🔜',
+                'end': '🔴'
             }
         ]
 

@@ -33,8 +33,9 @@ class MazeGenerator:
         self.animation = False
         self.stages: list[ndarray[tuple[int, int], np.dtype[np.int8]]] = []
         self.pattern: list[tuple[int, int]] = []
-        self.shortest_path: list[tuple[int, int]] = []
-        self.show_path: bool = True
+        self.path_positions: set[tuple[int, int]] = set()
+        self.path_directions: str = "\n"
+        self.show_path: bool = False
         self.colors = Colors()
         self.color_set = self.colors.change_color_set()
 
@@ -141,7 +142,7 @@ class MazeGenerator:
                 f.write('\n')
             f.write(f"\n{self.entry[0]},{self.entry[1]}")
             f.write(f"\n{self.exit[0]},{self.exit[1]}")
-            f.write(self.find_path_directions())
+            f.write(self.path_directions)
 
     def render(self) -> None:
         color_set = self.color_set
@@ -154,19 +155,19 @@ class MazeGenerator:
                               color_set['wall']), end='', flush=True)
                     elif i == self.entry[1] * 2 + 1 and \
                             j == self.entry[0] * 2 + 1:
-                        print(self.colors.colorize(color_set['block'],
+                        print(self.colors.colorize(color_set['start'],
                               color_set['entry']), end='')
                     elif (i, j) in self.pattern:
                         print(self.colors.colorize(color_set['empty'],
                               color_set['42']), end='', flush=True)
                     elif i == self.exit[1] * 2 + 1 and \
                             j == self.exit[0] * 2 + 1:
-                        print(self.colors.colorize(color_set['empty'],
+                        print(self.colors.colorize(color_set['end'],
                               color_set['exit']), end='')
-                    elif (i, j) in self.shortest_path and \
+                    elif (i, j) in self.path_positions and \
                             self.show_path is True:
                         print(self.colors.colorize(color_set['path'],
-                              color_set['42']), end='', flush=True)
+                              color_set['empty']), end='', flush=True)
                     else:
                         print(self.colors.colorize(color_set['empty'],
                               color_set['pass']), end='', flush=True)
@@ -179,7 +180,7 @@ class MazeGenerator:
                 time.sleep(0.01)
         else:
             render_step(self.maze)
-        # self.user_prompt()
+        self.user_prompt()
 
     def user_prompt(self) -> None:
         print("\n=== A-Maze-Ing===")
@@ -217,6 +218,19 @@ class MazeGenerator:
     def print_maze(self) -> None:
         print(self.maze)
 
+    def find_path_directions(self, path: list[tuple[int, int]]) -> None:
+
+        directions: dict[tuple[int, int], str] = {(1, 0): "E",
+                                                  (-1, 0): "W",
+                                                  (0, 1): "S",
+                                                  (0, -1): "N"}
+        for i in range(1, len(path)):
+            x1, y1 = path[i - 1]
+            x2, y2 = path[i]
+
+            dx, dy = x2 - x1, y2 - y1
+            self.path_directions += directions[(dx, dy)]
+
     def solve_maze(self) -> None:
         """
         Solving the maze using Breadth-First Search (BFS).
@@ -226,17 +240,10 @@ class MazeGenerator:
         """
         queue = deque([self.entry])
         visited: set[tuple[int, int]] = {self.entry}
-        self.shortest_path.clear()
+        shortest_path: list[tuple[int, int]] = []
         directions = [(0, 1), (1, 0), (-1, 0), (0, -1)]
         parent: dict[tuple[int, int], tuple[int, int]] = {}
 
-        # def in_bounds(x: int, y: int) -> bool:
-        #    """
-        #    Check whether coordinates are inside maze bounds.
-        #    """
-        #    if 0 <= x < self.height and 0 <= y < self.width:
-        #        return True
-        #    return False
         while queue:
             x, y = queue.popleft()
             if (x, y) == self.exit:
@@ -248,39 +255,38 @@ class MazeGenerator:
                 if ((nx, ny) not in visited
                     and 0 <= nx < self.height
                     and 0 <= ny < self.width
-                    # and in_bounds(nx, ny)
                     and self.maze[2 * y + 1 + dy,
                                   2 * x + 1 + dx] == 0):
                     visited.add((nx, ny))
                     parent[(nx, ny)] = (x, y)
                     queue.append((nx, ny))
 
-        pos = self.exit
         if self.exit not in parent:
             raise Exception("No path exists between entry and exit")
 
+        pos = self.exit
         while pos != self.entry:
-            self.shortest_path.append(pos)
+            shortest_path.append(pos)
             pos = parent[pos]
 
-        self.shortest_path.append(self.entry)
-        self.shortest_path.reverse()
+        shortest_path.append(self.entry)
+        shortest_path.reverse()
 
-    def find_path_directions(self) -> str:
+        def convert_to_positions() -> None:
+            for x, y in shortest_path:
+                self.path_positions.add((2 * y + 1, 2 * x + 1))
+            for i in range(1, len(shortest_path)):
+                x1, y1 = shortest_path[i - 1]
+                x2, y2 = shortest_path[i]
 
-        path_direction: list[str] = ["\n"]
-        directions: dict[tuple[int, int], str] = {(1, 0): "E",
-                                                  (-1, 0): "W",
-                                                  (0, 1): "S",
-                                                  (0, -1): "N"}
-        for i in range(1, len(self.shortest_path)):
-            x1, y1 = self.shortest_path[i - 1]
-            x2, y2 = self.shortest_path[i]
+                row1, col1 = 2 * y1 + 1, 2 * x1 + 1
+                row2, col2 = 2 * y2 + 1, 2 * x2 + 1
 
-            dx, dy = x2 - x1, y2 - y1
-            path_direction.append(directions[(dx, dy)])
-        # return path_direction
-        return "".join(path_direction)
+                self.path_positions.add(((row1 + row2) // 2,
+                                         (col1 + col2) // 2))
+
+        convert_to_positions()
+        self.find_path_directions(shortest_path)
 
 
 def a_maze_ing() -> None:
