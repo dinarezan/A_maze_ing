@@ -6,7 +6,7 @@
 #    By: kri- <kri-@student.42.fr>                  +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/07/28 14:03:33 by kri-              #+#    #+#              #
-#    Updated: 2026/07/31 20:23:17 by kri-             ###   ########.fr        #
+#    Updated: 2026/08/02 22:19:13 by kri-             ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -17,11 +17,18 @@ VENV_PYTHON := $(VENV)/bin/python3
 MAIN := a_maze_ing.py
 CONFIG ?= config.txt
 REQUIREMENTS := requirements.txt
+#WHEEL = mazegen-1.0.0-py3-none-any.whl
 
 install:
 	$(PYTHON) -m venv $(VENV)
 	$(VENV_PYTHON) -m pip install --upgrade pip
 	$(VENV_PYTHON) -m pip install -r $(REQUIREMENTS)
+#	@if [ -x mazegen ]; then \
+#		printf "Run mazegen\n"; \
+#	else \
+#		printf "Installed wheel local\n"; \
+#		pip install "$(WHEEL)"; \
+#	fi
 
 run: 
 	$(VENV_PYTHON) $(MAIN) $(CONFIG)

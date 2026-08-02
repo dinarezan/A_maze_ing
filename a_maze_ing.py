@@ -143,7 +143,7 @@ class MazeGenerator:
                     f.write(hex(cell)[2:].upper())
                 f.write('\n')
             f.write(f"\n{self.entry[0]},{self.entry[1]}")
-            f.write(f"\n{self.exit[0]},{self.exit[1]}")
+            f.write(f"\n{self.exit[0]},{self.exit[1]}\n")
             f.write(self.path_directions)
 
     def render(self) -> None:
@@ -227,7 +227,7 @@ class MazeGenerator:
                                                   (-1, 0): "W",
                                                   (0, 1): "S",
                                                   (0, -1): "N"}
-        self.path_directions = "\n"
+        self.path_directions = ""
         for i in range(1, len(path)):
             x1, y1 = path[i - 1]
             x2, y2 = path[i]
@@ -267,6 +267,8 @@ class MazeGenerator:
 
         if self.exit not in parent:
             print("No path exists between entry and exit")
+            self.path_positions.clear()
+            self.path_directions = ""
             return
 
         pos = self.exit
@@ -278,6 +280,9 @@ class MazeGenerator:
         shortest_path.reverse()
 
         def convert_to_positions() -> None:
+            """
+            Convert logical (x, y) to NumPy maze (row, column).
+            """
             for x, y in shortest_path:
                 self.path_positions.add((2 * y + 1, 2 * x + 1))
             for i in range(1, len(shortest_path)):

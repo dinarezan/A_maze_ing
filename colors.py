@@ -13,6 +13,7 @@ class Colors:
         self.white = '\033[37m'
         self.dark_grey = '\033[90m'
         self.dark_sepia = '\033[38;5;94m'       # Dark aged-paper brown
+        self.deep_purple = '\033[38;5;91m'
 
         # Soft Background Colors (Crucial for low-contrast solid blocks)
         self.bg_black = '\033[40m'
@@ -27,6 +28,8 @@ class Colors:
         self.bg_antique_paper = '\033[48;5;180m'
         self.bg_sky_blue = '\033[48;5;117m'      # Light sky blue
         self.bg_warm_ivory = '\033[48;5;228m'
+        self.bg_dark_plum = '\033[48;5;53m'        # Very dark purple
+        self.bg_pale_lavender = '\033[48;5;189m'   # Very light lavender
 
         self._current_set_index = 0
 
@@ -66,7 +69,7 @@ class Colors:
                 'exit': 'bg_black',
                 '42': 'bg_yellow',
                 'path': '🔸',
-                'block': '░░',
+                'block': '▒▒',
                 'empty': '  ',
                 'start': '🔑',
                 'end': '🔒'
@@ -87,11 +90,11 @@ class Colors:
             # Set 4: Twilight Lavender (Soft purples and deep blues)
             {
                 'wall': 'bg_magenta',
-                'pass': 'bg_black',
+                'pass': 'bg_dark_plum',
                 'entry': 'bg_white',
                 'exit': 'bg_white',
                 '42': 'bg_white',
-                'path': '🔗',
+                'path': '✖️ ',
                 'block': '░░',
                 'empty': '  ',
                 'start': '⏩',
