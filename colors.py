@@ -12,6 +12,7 @@ class Colors:
         self.cyan = '\033[36m'
         self.white = '\033[37m'
         self.dark_grey = '\033[90m'
+        self.dark_sepia = '\033[38;5;94m'       # Dark aged-paper brown
 
         # Soft Background Colors (Crucial for low-contrast solid blocks)
         self.bg_black = '\033[40m'
@@ -22,9 +23,10 @@ class Colors:
         self.bg_magenta = '\033[45m'
         self.bg_cyan = '\033[46m'
         self.bg_white = '\033[47m'
-        self.bg_faded_beige = '\033[48;5;187m'
         self.bg_sand = '\033[48;5;222m'
         self.bg_antique_paper = '\033[48;5;180m'
+        self.bg_sky_blue = '\033[48;5;117m'      # Light sky blue
+        self.bg_warm_ivory = '\033[48;5;228m'
 
         self._current_set_index = 0
 
@@ -58,11 +60,11 @@ class Colors:
             },
             # Set 2: Desert Sand (Warm, low-contrast browns/yellows)
             {
-                'wall': 'bg_yellow',
+                'wall': 'dark_sepia',
                 'pass': 'dark_grey',
                 'entry': 'bg_black',
                 'exit': 'bg_black',
-                '42': 'bg_black',
+                '42': 'bg_yellow',
                 'path': '🔸',
                 'block': '░░',
                 'empty': '  ',
@@ -73,14 +75,14 @@ class Colors:
             {
                 'wall': 'dark_grey',
                 'pass': 'bg_antique_paper',
-                'entry': 'dark_grey',
-                'exit': 'dark_grey',
+                'entry': 'bg_warm_ivory',
+                'exit': 'bg_warm_ivory',
                 '42': 'bg_sand',
                 'path': '🔸',
                 'block': '██',
                 'empty': '  ',
-                'start': '🐥',
-                'end': '🐛'
+                'start': '🐹',
+                'end': '🧀'
             },
             # Set 4: Twilight Lavender (Soft purples and deep blues)
             {
@@ -89,7 +91,7 @@ class Colors:
                 'entry': 'bg_white',
                 'exit': 'bg_white',
                 '42': 'bg_white',
-                'path': '🔳',
+                'path': '🔗',
                 'block': '░░',
                 'empty': '  ',
                 'start': '⏩',
@@ -99,14 +101,27 @@ class Colors:
             {
                 'wall': 'dark_grey',
                 'pass': 'bg_black',
-                'entry': 'bg_black',
+                'entry': 'bg_white',
                 'exit': 'bg_black',
                 '42': 'bg_magenta',
-                'path': '🔺',
+                'path': '🔳',
                 'block': '▒▒',
                 'empty': '  ',
                 'start': '💣',
                 'end': '💥'
+            },
+            # Set 6: Sky Fall (Cloud walls, soft grey paths)
+            {
+                'wall': 'bg_sky_blue',
+                'pass': 'dark_grey',
+                'entry': 'dark_grey',
+                'exit': 'dark_grey',
+                '42': 'bg_sand',
+                'path': '☁️ ',
+                'block': '  ',
+                'empty': '  ',
+                'start': '🐥',
+                'end': '🐛'
             }
         ]
 
