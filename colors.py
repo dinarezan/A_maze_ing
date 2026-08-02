@@ -22,23 +22,26 @@ class Colors:
         self.bg_magenta = '\033[45m'
         self.bg_cyan = '\033[46m'
         self.bg_white = '\033[47m'
+        self.bg_faded_beige = '\033[48;5;187m'
+        self.bg_sand = '\033[48;5;222m'
+        self.bg_antique_paper = '\033[48;5;180m'
 
         self._current_set_index = 0
 
         # 6 Low-Contrast, Muted Themes
         self.sets = [
-            # Set 0: Muted Forest & Earth (Soft Green vs Dark Grey)
+            # Set 0: Fortress (Brick vs Dark Grey)
             {
                 'wall': 'white',
                 'pass': 'black',
                 'entry': 'cyan',
                 'exit': 'red',
-                '42': 'magenta',
-                'path': '🔵',
-                'block': '██',
+                '42': 'dark_grey',
+                'path': '🔹',
+                'block': '🧱',
                 'empty': '██',
                 'start': '🐢',
-                'end': '🎁'
+                'end': '🏁'
             },
             # Set 1: Nord / Arctic Ice (Soft Slate Blue & Frozen Blue)
             {
@@ -47,7 +50,7 @@ class Colors:
                 'entry': 'bg_black',
                 'exit': 'bg_black',
                 '42': 'bg_blue',
-                'path': '🔵',
+                'path': '🔹',
                 'block': '░░',
                 'empty': '  ',
                 'start': '🐇',
@@ -60,7 +63,7 @@ class Colors:
                 'entry': 'bg_black',
                 'exit': 'bg_black',
                 '42': 'bg_black',
-                'path': '🔵',
+                'path': '🔸',
                 'block': '░░',
                 'empty': '  ',
                 'start': '🔑',
@@ -68,12 +71,12 @@ class Colors:
             },
             # Set 3: Vintage Paper (Muted white walls, soft grey paths)
             {
-                'wall': 'bg_white',
-                'pass': 'bg_black',
-                'entry': 'green',
-                'exit': 'bg_black',
-                '42': 'bg_magenta',
-                'path': '🔵',
+                'wall': 'dark_grey',
+                'pass': 'bg_antique_paper',
+                'entry': 'dark_grey',
+                'exit': 'dark_grey',
+                '42': 'bg_sand',
+                'path': '🔸',
                 'block': '██',
                 'empty': '  ',
                 'start': '🐥',
@@ -86,7 +89,7 @@ class Colors:
                 'entry': 'bg_white',
                 'exit': 'bg_white',
                 '42': 'bg_white',
-                'path': '🔵',
+                'path': '🔳',
                 'block': '░░',
                 'empty': '  ',
                 'start': '⏩',
@@ -96,14 +99,14 @@ class Colors:
             {
                 'wall': 'dark_grey',
                 'pass': 'bg_black',
-                'entry': 'bg_green',
-                'exit': 'bg_cyan',
+                'entry': 'bg_black',
+                'exit': 'bg_black',
                 '42': 'bg_magenta',
-                'path': '🔵',
+                'path': '🔺',
                 'block': '▒▒',
                 'empty': '  ',
-                'start': '🔜',
-                'end': '🔴'
+                'start': '💣',
+                'end': '💥'
             }
         ]
 

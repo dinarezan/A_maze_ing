@@ -266,7 +266,8 @@ class MazeGenerator:
                     queue.append((nx, ny))
 
         if self.exit not in parent:
-            raise Exception("No path exists between entry and exit")
+            print("No path exists between entry and exit")
+            return
 
         pos = self.exit
         while pos != self.entry:
