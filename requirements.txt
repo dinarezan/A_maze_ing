@@ -1,4 +1,6 @@
-pydantic
 numpy
+pydantic>=2
+typing-extensions
 mypy
 flake8
+build
