@@ -3,6 +3,7 @@ import numpy as np
 from typing import Any
 from numpy import ndarray
 from collections import deque
+from retry import retry
 import random
 import time
 import sys
@@ -10,7 +11,7 @@ import subprocess
 
 
 class MazeGenerator:
-    def __init__(self, config: Any) -> None:
+    def __init__(self, config: dict[str, Any] | None) -> None:
         if not config:
             raise ValueError("Unable to create configuration \
                               from the provided file.")
@@ -20,6 +21,7 @@ class MazeGenerator:
         self.exit = config['exit']
         self.output_file = config['output_file']
         self.seed = config['seed']
+        self.perfect = config['perfect']
         self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1),
                             dtype=np.int8)
         self.new_pattern = False
@@ -75,7 +77,7 @@ class MazeGenerator:
         for x, y in self.pattern:
             self.maze[x, y] = 0
 
-    def create_maze(self) -> ndarray[tuple[int, int], np.dtype[np.int8]]:
+    def create_maze(self) -> None:
         self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1),
                             dtype=np.int8)
         self.stages.clear()
@@ -121,7 +123,53 @@ class MazeGenerator:
         self.stages.append(self.maze.copy())
         self.maze[2 * self.exit[1] + 1, 2 * self.exit[0] + 1] = 0
         self.stages.append(self.maze.copy())
-        return self.maze
+
+        self.solve_maze()
+        stage_perfect = self.stages[-1]
+
+        @retry(tries=10)
+        def imperfect_maze() -> None:
+
+            def inspect_surounding(nx: int, ny: int, dx: int, dy: int) -> bool:
+                if self.maze[nx, ny] != 1:
+                    return False
+                if (nx + dx >= self.maze.shape[0]
+                        or ny + dy >= self.maze.shape[1]):
+                    return False
+                if self.maze[nx + dx, ny + dy] != 0:
+                    return False
+                if (nx + dx, ny + dy) in self.pattern:
+                    return False
+                merged_blocks = 0
+                for i in [-1, 0, 1]:
+                    for j in [-1, 0, 1]:
+                        if self.maze[nx + i, ny + j] == 0:
+                            merged_blocks += 1
+                if merged_blocks >= 6:
+                    return False
+                return True
+
+            points = rng.sample(self.path_positions, rng.randint(5, 10))
+            for x, y in points:
+                directions = [(0, 1), (1, 0), (-1, 0), (0, -1)]
+                rng.shuffle(directions)
+                for dx, dy in directions:
+                    nx, ny = x + dx, y + dy
+                    if inspect_surounding(nx, ny, dx, dy) is True:
+                        self.maze[nx, ny] = 0
+                        self.stages.append(self.maze.copy())
+                        break
+
+            if np.array_equal(self.stages[-1], stage_perfect):
+                print("Imperfect maze creation failed, retrying...")
+                raise RuntimeWarning()
+
+        if self.perfect is False:
+            try:
+                imperfect_maze()
+            except Exception:
+                print("Failed to create an imperfect maze after 10 attempts.")
+                return
 
     def output_to_file(self) -> None:
         with open(self.output_file, 'w') as f:
@@ -198,7 +246,6 @@ class MazeGenerator:
             self.render()
         elif choice == '3':
             subprocess.run('clear')
-            # self.show_path = False
             self.change_color_set()
             self.render()
         elif choice == '4':

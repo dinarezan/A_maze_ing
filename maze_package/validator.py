@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field, model_validator, ValidationError
-from typing import Any, Optional
+from typing import Any
 from typing_extensions import Self
 
 
@@ -23,7 +23,7 @@ class Validator(BaseModel):
     exit: tuple[int, int]
     output_file: str
     perfect: bool
-    seed: int | str = None
+    seed: int | None = None
 
     @model_validator(mode='before')
     @classmethod
@@ -37,6 +37,18 @@ class Validator(BaseModel):
                                      "must consist of 2 integers")
                 new = list(map(int, coor))
                 data[key] = (new[0], new[1])
+        return data
+
+    @model_validator(mode='before')
+    @classmethod
+    def no_seed(cls, data: Any) -> Any:
+        seed = data['seed']
+        if seed != '':
+            data['seed'] = int(seed)
+        elif seed == '':
+            data['seed'] = None
+        else:
+            return data
         return data
 
     @model_validator(mode='after')
@@ -70,12 +82,6 @@ class Validator(BaseModel):
                              " the size of the maze")
         if self.entry == self.exit:
             raise ValueError("Entry and Exit coordinates should differ.")
-        return self
-
-    @model_validator(mode='after')
-    def no_seed(self) -> Self:
-        if self.seed == '':
-            self.seed = None
         return self
 
 

@@ -1,4 +1,6 @@
 pydantic
 numpy
+retry
+types-retry
 mypy
 flake8
