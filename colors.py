@@ -12,6 +12,8 @@ class Colors:
         self.cyan = '\033[36m'
         self.white = '\033[37m'
         self.dark_grey = '\033[90m'
+        self.dark_sepia = '\033[38;5;94m'       # Dark aged-paper brown
+        self.deep_purple = '\033[38;5;91m'
 
         # Soft Background Colors (Crucial for low-contrast solid blocks)
         self.bg_black = '\033[40m'
@@ -22,70 +24,107 @@ class Colors:
         self.bg_magenta = '\033[45m'
         self.bg_cyan = '\033[46m'
         self.bg_white = '\033[47m'
+        self.bg_sand = '\033[48;5;222m'
+        self.bg_antique_paper = '\033[48;5;180m'
+        self.bg_sky_blue = '\033[48;5;117m'      # Light sky blue
+        self.bg_warm_ivory = '\033[48;5;228m'
+        self.bg_dark_plum = '\033[48;5;53m'        # Very dark purple
+        self.bg_pale_lavender = '\033[48;5;189m'   # Very light lavender
 
         self._current_set_index = 0
 
         # 6 Low-Contrast, Muted Themes
         self.sets = [
-            # Set 0: Muted Forest & Earth (Soft Green vs Dark Grey)
+            # Set 0: Fortress (Brick vs Dark Grey)
             {
                 'wall': 'white',
                 'pass': 'black',
                 'entry': 'cyan',
                 'exit': 'red',
-                '42': 'magenta',
-                'block': '██',
-                'empty': '██'
+                '42': 'dark_grey',
+                'path': '🔹',
+                'block': '🧱',
+                'empty': '██',
+                'start': '🐢',
+                'end': '🏁'
             },
             # Set 1: Nord / Arctic Ice (Soft Slate Blue & Frozen Blue)
             {
-                'wall': 'bg_blue',
+                'wall': 'bg_green',
                 'pass': 'bg_black',
-                'entry': 'bg_white',
-                'exit': 'bg_yellow',
-                '42': 'bg_magenta',
+                'entry': 'bg_black',
+                'exit': 'bg_black',
+                '42': 'bg_blue',
+                'path': '🔹',
                 'block': '░░',
-                'empty': '  '
+                'empty': '  ',
+                'start': '🐇',
+                'end': '🥕'
             },
             # Set 2: Desert Sand (Warm, low-contrast browns/yellows)
             {
-                'wall': 'bg_yellow',
-                'pass': 'bg_black',
-                'entry': 'bg_white',
-                'exit': 'bg_red',
-                '42': 'dark_grey',
-                'block': '░░',
-                'empty': '  '
+                'wall': 'dark_sepia',
+                'pass': 'dark_grey',
+                'entry': 'bg_black',
+                'exit': 'bg_black',
+                '42': 'bg_yellow',
+                'path': '🔸',
+                'block': '▒▒',
+                'empty': '  ',
+                'start': '🔑',
+                'end': '🔒'
             },
             # Set 3: Vintage Paper (Muted white walls, soft grey paths)
             {
-                'wall': 'bg_white',
-                'pass': 'bg_black',
-                'entry': 'green',
-                'exit': 'bg_red',
-                '42': 'bg_magenta',
+                'wall': 'dark_grey',
+                'pass': 'bg_antique_paper',
+                'entry': 'bg_warm_ivory',
+                'exit': 'bg_warm_ivory',
+                '42': 'bg_sand',
+                'path': '🔸',
                 'block': '██',
-                'empty': '  '
+                'empty': '  ',
+                'start': '🐹',
+                'end': '🧀'
             },
             # Set 4: Twilight Lavender (Soft purples and deep blues)
             {
                 'wall': 'bg_magenta',
-                'pass': 'bg_black',
-                'entry': 'bg_cyan',
-                'exit': 'bg_yellow',
+                'pass': 'bg_dark_plum',
+                'entry': 'bg_white',
+                'exit': 'bg_white',
                 '42': 'bg_white',
+                'path': '✖️ ',
                 'block': '░░',
-                'empty': '  '
+                'empty': '  ',
+                'start': '⏩',
+                'end': '🔴'
             },
             # Set 5: Matrix Rain-washed (Ultra-low contrast dark greens/greys)
             {
                 'wall': 'dark_grey',
                 'pass': 'bg_black',
-                'entry': 'bg_green',
-                'exit': 'bg_red',
+                'entry': 'bg_white',
+                'exit': 'bg_black',
                 '42': 'bg_magenta',
+                'path': '🔳',
                 'block': '▒▒',
-                'empty': '  '
+                'empty': '  ',
+                'start': '💣',
+                'end': '💥'
+            },
+            # Set 6: Sky Fall (Cloud walls, soft grey paths)
+            {
+                'wall': 'bg_sky_blue',
+                'pass': 'dark_grey',
+                'entry': 'dark_grey',
+                'exit': 'dark_grey',
+                '42': 'bg_sand',
+                'path': '☁️ ',
+                'block': '  ',
+                'empty': '  ',
+                'start': '🐥',
+                'end': '🐛'
             }
         ]
 

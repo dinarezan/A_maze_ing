@@ -3,6 +3,7 @@ from colors import Colors
 import numpy as np
 from typing import Any
 from numpy import ndarray
+from collections import deque
 import random
 import time
 import sys
@@ -18,19 +19,23 @@ class MazeGenerator:
 
     def __init__(self) -> None:
         if not self.config:
-            raise ValueError("Unable to create configuration from the provided file.")
+            raise ValueError("Unable to create configuration \
+                              from the provided file.")
         self.height = self.config['width']
         self.width = self.config['height']
         self.entry = self.config['entry']
         self.exit = self.config['exit']
         self.output_file = self.config['output_file']
         self.seed = self.config['seed']
-        self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1), dtype=np.int8)
+        self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1),
+                            dtype=np.int8)
         self.new_pattern = False
         self.animation = False
         self.stages: list[ndarray[tuple[int, int], np.dtype[np.int8]]] = []
         self.pattern: list[tuple[int, int]] = []
-        self.solution: list[tuple[int, int]] = []
+        self.path_positions: set[tuple[int, int]] = set()
+        self.path_directions: str
+        self.show_path: bool = False
         self.colors = Colors()
         self.color_set = self.colors.change_color_set()
 
@@ -40,7 +45,15 @@ class MazeGenerator:
     def animation_on_off(self) -> None:
         if self.animation is False:
             self.animation = True
+            self.show_path = False
         else:
+            self.animation = False
+
+    def show_or_hide_path(self) -> None:
+        if self.show_path is True:
+            self.show_path = False
+        else:
+            self.show_path = True
             self.animation = False
 
     def create_42_pattern(self) -> None:
@@ -69,20 +82,25 @@ class MazeGenerator:
         for x, y in self.pattern:
             self.maze[x, y] = 0
 
-    def create_maze(self) -> None:
-        self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1), dtype=np.int8)
+    def create_maze(self) -> ndarray[tuple[int, int], np.dtype[np.int8]]:
+        self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1),
+                            dtype=np.int8)
         self.stages.clear()
         self.create_42_pattern()
         self.stages.append(self.maze.copy())
         if not self.pattern:
             print("Maze size doesn't allow '42' pattern in the middle.")
         if (2 * self.entry[1] + 1, 2 * self.entry[0] + 1) in self.pattern:
-            print("'42' pattern omitted beacuse the entry coordinates interfered")
-            self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1), dtype=np.int8)
+            print("'42' pattern omitted beacuse the entry \
+                  coordinates interferred")
+            self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1),
+                                dtype=np.int8)
             self.pattern = []
         if (2 * self.exit[1] + 1, 2 * self.exit[0] + 1) in self.pattern:
-            print("'42' pattern omitted beacuse the exit coordinates interfered")
-            self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1), dtype=np.int8)
+            print("'42' pattern omitted beacuse the exit \
+                  coordinates interferred")
+            self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1),
+                                dtype=np.int8)
             self.pattern = []
         x, y = (0, 0)
         self.maze[2 * x + 1, 2 * y + 1] = 0
@@ -110,25 +128,23 @@ class MazeGenerator:
         self.stages.append(self.maze.copy())
         self.maze[2 * self.exit[1] + 1, 2 * self.exit[0] + 1] = 0
         self.stages.append(self.maze.copy())
+        return self.maze
 
     def output_to_file(self) -> None:
-        HEXA_MAP = {'0000': '0', '0001': '1', '0010': '2', '0011': '3',
-                    '0100': '4', '0101': '5', '0110': '6', '0111': '7',
-                    '1000': '8', '1001': '9', '1010': 'A', '1011': 'B',
-                    '1100': 'C', '1101': 'D', '1110': 'E', '1111': 'F'}
         with open(self.output_file, 'w') as f:
             for i in range(0, self.width):
                 ik = i * 2 + 1
                 for j in range(0, self.height):
                     jk = 2 * j + 1
-                    cell_WSEN = str(self.maze[ik, jk - 1]) + \
-                        str(self.maze[ik + 1, jk]) + \
-                        str(self.maze[ik, jk + 1]) + str(self.maze[ik - 1, jk])
-                    cell = HEXA_MAP[cell_WSEN]
-                    f.write(cell)
+                    cell = (self.maze[ik, jk - 1] << 3) + \
+                        (self.maze[ik + 1, jk] << 2) + \
+                        (self.maze[ik, jk + 1] << 1) + \
+                        self.maze[ik - 1, jk]
+                    f.write(hex(cell)[2:].upper())
                 f.write('\n')
             f.write(f"\n{self.entry[0]},{self.entry[1]}")
-            f.write(f"\n{self.exit[0]},{self.exit[1]}")
+            f.write(f"\n{self.exit[0]},{self.exit[1]}\n")
+            f.write(self.path_directions)
 
     def render(self) -> None:
         color_set = self.color_set
@@ -137,15 +153,26 @@ class MazeGenerator:
             for i in range(maze.shape[0]):
                 for j in range(maze.shape[1]):
                     if maze[i, j] == 1:
-                        print(self.colors.colorize(color_set['block'], color_set['wall']), end='', flush=True)
-                    elif i == self.entry[1] * 2 + 1 and j == self.entry[0] * 2 + 1:
-                        print(self.colors.colorize(color_set['block'], color_set['entry']), end='')
-                    elif i == self.exit[1] * 2 + 1 and j == self.exit[0] * 2 + 1:
-                        print(self.colors.colorize(color_set['empty'], color_set['exit']), end='')
+                        print(self.colors.colorize(color_set['block'],
+                              color_set['wall']), end='', flush=True)
+                    elif i == self.entry[1] * 2 + 1 and \
+                            j == self.entry[0] * 2 + 1:
+                        print(self.colors.colorize(color_set['start'],
+                              color_set['entry']), end='')
                     elif (i, j) in self.pattern:
-                        print(self.colors.colorize(color_set['empty'], color_set['42']), end='', flush=True)
+                        print(self.colors.colorize(color_set['empty'],
+                              color_set['42']), end='', flush=True)
+                    elif i == self.exit[1] * 2 + 1 and \
+                            j == self.exit[0] * 2 + 1:
+                        print(self.colors.colorize(color_set['end'],
+                              color_set['exit']), end='')
+                    elif (i, j) in self.path_positions and \
+                            self.show_path is True:
+                        print(self.colors.colorize(color_set['path'],
+                              color_set['empty']), end='', flush=True)
                     else:
-                        print(self.colors.colorize(color_set['empty'], color_set['pass']), end='', flush=True)
+                        print(self.colors.colorize(color_set['empty'],
+                              color_set['pass']), end='', flush=True)
                 print('')
 
         if self.animation is True:
@@ -171,8 +198,13 @@ class MazeGenerator:
             self.create_maze()
             self.output_to_file()
             self.render()
+        elif choice == '2':
+            subprocess.run('clear')
+            self.show_or_hide_path()
+            self.render()
         elif choice == '3':
             subprocess.run('clear')
+            self.show_path = False
             self.change_color_set()
             self.render()
         elif choice == '4':
@@ -186,13 +218,94 @@ class MazeGenerator:
             self.animation = False
             self.render()
 
+    def print_maze(self) -> None:
+        print(self.maze)
+
+    def find_path_directions(self, path: list[tuple[int, int]]) -> None:
+
+        directions: dict[tuple[int, int], str] = {(1, 0): "E",
+                                                  (-1, 0): "W",
+                                                  (0, 1): "S",
+                                                  (0, -1): "N"}
+        self.path_directions = ""
+        for i in range(1, len(path)):
+            x1, y1 = path[i - 1]
+            x2, y2 = path[i]
+
+            dx, dy = x2 - x1, y2 - y1
+            self.path_directions += directions[(dx, dy)]
+
+    def solve_maze(self) -> None:
+        """
+        Solving the maze using Breadth-First Search (BFS).
+
+        BFS guarantees the shortest path between the maze
+        entry and exit.
+        """
+        queue = deque([self.entry])
+        visited: set[tuple[int, int]] = {self.entry}
+        shortest_path: list[tuple[int, int]] = []
+        directions = [(0, 1), (1, 0), (-1, 0), (0, -1)]
+        parent: dict[tuple[int, int], tuple[int, int]] = {}
+
+        while queue:
+            x, y = queue.popleft()
+            if (x, y) == self.exit:
+                break
+            for dx, dy in directions:
+                nx = x + dx
+                ny = y + dy
+
+                if ((nx, ny) not in visited
+                    and 0 <= nx < self.height
+                    and 0 <= ny < self.width
+                    and self.maze[2 * y + 1 + dy,
+                                  2 * x + 1 + dx] == 0):
+                    visited.add((nx, ny))
+                    parent[(nx, ny)] = (x, y)
+                    queue.append((nx, ny))
+
+        if self.exit not in parent:
+            print("No path exists between entry and exit")
+            self.path_positions.clear()
+            self.path_directions = ""
+            return
+
+        pos = self.exit
+        while pos != self.entry:
+            shortest_path.append(pos)
+            pos = parent[pos]
+
+        shortest_path.append(self.entry)
+        shortest_path.reverse()
+
+        def convert_to_positions() -> None:
+            """
+            Convert logical (x, y) to NumPy maze (row, column).
+            """
+            for x, y in shortest_path:
+                self.path_positions.add((2 * y + 1, 2 * x + 1))
+            for i in range(1, len(shortest_path)):
+                x1, y1 = shortest_path[i - 1]
+                x2, y2 = shortest_path[i]
+
+                row1, col1 = 2 * y1 + 1, 2 * x1 + 1
+                row2, col2 = 2 * y2 + 1, 2 * x2 + 1
+
+                self.path_positions.add(((row1 + row2) // 2,
+                                         (col1 + col2) // 2))
+
+        convert_to_positions()
+        self.find_path_directions(shortest_path)
+
 
 def a_maze_ing() -> None:
     try:
         maze = MazeGenerator()
         maze.create_maze()
+        # maze.print_maze()
+        maze.solve_maze()
         maze.output_to_file()
-        # maze.solve()
         maze.render()
     except Exception as e:
         print(e)
