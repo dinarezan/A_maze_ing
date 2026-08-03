@@ -24,6 +24,7 @@ class MazeGenerator:
         self.entry = self.config['entry']
         self.exit = self.config['exit']
         self.output_file = self.config['output_file']
+        self.seed = self.config['seed']
         self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1), dtype=np.int8)
         self.new_pattern = False
         self.animation = False
@@ -68,7 +69,7 @@ class MazeGenerator:
         for x, y in self.pattern:
             self.maze[x, y] = 0
 
-    def create_maze(self) -> ndarray[tuple[int, int], np.dtype[np.int8]]:
+    def create_maze(self) -> None:
         self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1), dtype=np.int8)
         self.stages.clear()
         self.create_42_pattern()
@@ -87,10 +88,11 @@ class MazeGenerator:
         self.maze[2 * x + 1, 2 * y + 1] = 0
         self.stages.append(self.maze.copy())
         stack = [(x, y)]
+        rng = random.Random(self.seed)
         while len(stack) > 0:
             x, y = stack[-1]
             directions = [(0, 1), (1, 0), (-1, 0), (0, -1)]
-            random.shuffle(directions)
+            rng.shuffle(directions)
             for dx, dy in directions:
                 nx, ny = x + dx, y + dy
                 if nx >= 0 and (2 * nx + 1) < (self.width) * 2 \
@@ -108,7 +110,6 @@ class MazeGenerator:
         self.stages.append(self.maze.copy())
         self.maze[2 * self.exit[1] + 1, 2 * self.exit[0] + 1] = 0
         self.stages.append(self.maze.copy())
-        return self.maze
 
     def output_to_file(self) -> None:
         HEXA_MAP = {'0000': '0', '0001': '1', '0010': '2', '0011': '3',
