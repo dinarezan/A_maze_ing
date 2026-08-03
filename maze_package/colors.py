@@ -38,13 +38,13 @@ class Colors:
             # Set 0: Fortress (Brick vs Dark Grey)
             {
                 'wall': 'white',
-                'pass': 'black',
+                'pass': 'dark_grey',
                 'entry': 'cyan',
                 'exit': 'red',
-                '42': 'dark_grey',
+                '42': 'bg_sand',
                 'path': '🔹',
                 'block': '🧱',
-                'empty': '██',
+                'empty': '  ',
                 'start': '🐢',
                 'end': '🏁'
             },
@@ -76,13 +76,13 @@ class Colors:
             },
             # Set 3: Vintage Paper (Muted white walls, soft grey paths)
             {
-                'wall': 'dark_grey',
-                'pass': 'bg_antique_paper',
+                'wall': 'bg_antique_paper',
+                'pass': 'dark_grey',
                 'entry': 'bg_warm_ivory',
                 'exit': 'bg_warm_ivory',
                 '42': 'bg_sand',
                 'path': '🔸',
-                'block': '██',
+                'block': '  ',
                 'empty': '  ',
                 'start': '🐹',
                 'end': '🧀'
@@ -91,14 +91,14 @@ class Colors:
             {
                 'wall': 'bg_magenta',
                 'pass': 'bg_dark_plum',
-                'entry': 'bg_white',
-                'exit': 'bg_white',
+                'entry': 'bg_dark_plum',
+                'exit': 'bg_dark_plum',
                 '42': 'bg_white',
-                'path': '✖️ ',
+                'path': '💦',
                 'block': '░░',
                 'empty': '  ',
-                'start': '⏩',
-                'end': '🔴'
+                'start': '🦩',
+                'end': '🪷 '
             },
             # Set 5: Matrix Rain-washed (Ultra-low contrast dark greens/greys)
             {
