@@ -12,7 +12,7 @@ class Colors:
         self.cyan = '\033[36m'
         self.white = '\033[37m'
         self.dark_grey = '\033[90m'
-        self.dark_sepia = '\033[38;5;94m'       # Dark aged-paper brown
+        self.dark_sepia = '\033[38;5;94m'
         self.deep_purple = '\033[38;5;91m'
 
         # Soft Background Colors (Crucial for low-contrast solid blocks)
@@ -26,10 +26,9 @@ class Colors:
         self.bg_white = '\033[47m'
         self.bg_sand = '\033[48;5;222m'
         self.bg_antique_paper = '\033[48;5;180m'
-        self.bg_sky_blue = '\033[48;5;117m'      # Light sky blue
+        self.bg_sky_blue = '\033[48;5;117m'
         self.bg_warm_ivory = '\033[48;5;228m'
-        self.bg_dark_plum = '\033[48;5;53m'        # Very dark purple
-        self.bg_pale_lavender = '\033[48;5;189m'   # Very light lavender
+        self.bg_dark_plum = '\033[48;5;53m'
 
         self._current_set_index = 0
 
@@ -87,7 +86,7 @@ class Colors:
                 'start': '🐹',
                 'end': '🧀'
             },
-            # Set 4: Twilight Lavender (Soft purples and deep blues)
+            # Set 4: Twilight Lavender (Soft pink and deep purples)
             {
                 'wall': 'bg_magenta',
                 'pass': 'bg_dark_plum',
@@ -100,7 +99,7 @@ class Colors:
                 'start': '🦩',
                 'end': '🪷 '
             },
-            # Set 5: Matrix Rain-washed (Ultra-low contrast dark greens/greys)
+            # Set 5: Matrix Rain-washed (Ultra-low contrast dark greys)
             {
                 'wall': 'dark_grey',
                 'pass': 'bg_black',

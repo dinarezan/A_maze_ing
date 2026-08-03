@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field, model_validator, ValidationError
-from typing import Any, Optional
+from typing import Any
 from typing_extensions import Self
 
 

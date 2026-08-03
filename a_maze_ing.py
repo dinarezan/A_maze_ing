@@ -1,4 +1,4 @@
-from maze_package import configuration, MazeGenerator
+from mazegen import configuration, MazeGenerator
 import sys
 
 
@@ -6,7 +6,8 @@ def a_maze_ing() -> None:
     try:
         if len(sys.argv) != 2:
             raise Exception("Provide a valid configuration file."
-                            "\nUsage example: python3 a_maze_ing.py config.txt")
+                            "\nUsage example: "
+                            "python3 a_maze_ing.py config.txt")
         config = configuration(sys.argv[1])
         maze = MazeGenerator(config)
         maze.create_maze()

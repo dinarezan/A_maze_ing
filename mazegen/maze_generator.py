@@ -213,9 +213,6 @@ class MazeGenerator:
             self.animation = False
             self.render()
 
-    def print_maze(self) -> None:
-        print(self.maze)
-
     def find_path_directions(self, path: list[tuple[int, int]]) -> None:
 
         directions: dict[tuple[int, int], str] = {(1, 0): "E",
@@ -229,6 +226,23 @@ class MazeGenerator:
 
             dx, dy = x2 - x1, y2 - y1
             self.path_directions += directions[(dx, dy)]
+
+    def convert_path_to_positions(self, path: list[tuple[int, int]]) -> None:
+        """
+        Convert logical (x, y) to NumPy maze (row, column).
+        """
+        self.path_positions.clear()
+        for x, y in path:
+            self.path_positions.add((2 * y + 1, 2 * x + 1))
+        for i in range(1, len(path)):
+            x1, y1 = path[i - 1]
+            x2, y2 = path[i]
+
+            row1, col1 = 2 * y1 + 1, 2 * x1 + 1
+            row2, col2 = 2 * y2 + 1, 2 * x2 + 1
+
+            self.path_positions.add(((row1 + row2) // 2,
+                                     (col1 + col2) // 2))
 
     def solve_maze(self) -> None:
         """
@@ -274,21 +288,5 @@ class MazeGenerator:
         shortest_path.append(self.entry)
         shortest_path.reverse()
 
-        def convert_to_positions() -> None:
-            """
-            Convert logical (x, y) to NumPy maze (row, column).
-            """
-            for x, y in shortest_path:
-                self.path_positions.add((2 * y + 1, 2 * x + 1))
-            for i in range(1, len(shortest_path)):
-                x1, y1 = shortest_path[i - 1]
-                x2, y2 = shortest_path[i]
-
-                row1, col1 = 2 * y1 + 1, 2 * x1 + 1
-                row2, col2 = 2 * y2 + 1, 2 * x2 + 1
-
-                self.path_positions.add(((row1 + row2) // 2,
-                                         (col1 + col2) // 2))
-
-        convert_to_positions()
+        self.convert_path_to_positions(shortest_path)
         self.find_path_directions(shortest_path)
