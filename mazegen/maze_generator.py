@@ -121,9 +121,6 @@ class MazeGenerator:
         self.maze[2 * self.exit[1] + 1, 2 * self.exit[0] + 1] = 0
         self.stages.append(self.maze.copy())
 
-        self.solve_maze()
-        stage_perfect = self.stages[-1]
-
         @retry(tries=10)
         def imperfect_maze() -> None:
 
@@ -162,6 +159,8 @@ class MazeGenerator:
                 raise RuntimeWarning()
 
         if self.perfect is False:
+            stage_perfect = self.stages[-1]
+            self.solve_maze()
             try:
                 imperfect_maze()
             except Exception:
