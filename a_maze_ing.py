@@ -1,4 +1,4 @@
-from maze_package import configuration, MazeGenerator
+from mazegen import configuration, MazeGenerator
 import sys
 
 
