@@ -11,9 +11,6 @@ import subprocess
 
 class MazeGenerator:
     def __init__(self, config: Any) -> None:
-        if not config:
-            raise ValueError("Unable to create configuration \
-                              from the provided file.")
         self.height = config['width']
         self.width = config['height']
         self.entry = config['entry']

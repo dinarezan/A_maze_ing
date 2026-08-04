@@ -6,7 +6,7 @@
 #    By: kri- <kri-@student.42.fr>                  +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/07/28 14:03:33 by kri-              #+#    #+#              #
-#    Updated: 2026/08/03 18:29:54 by kri-             ###   ########.fr        #
+#    Updated: 2026/08/04 12:33:59 by kri-             ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -43,7 +43,7 @@ install-pkg: build-pkg
 
 test-pkg: install-pkg
 	cd /tmp && $(CURDIR)/$(VENV_PYTHON) -c \
-		"from maze_package import MazeGenerator; print(MazeGenerator)"
+		"from mazegen import MazeGenerator; print(MazeGenerator)"
 
 clean:
 	find . -type d -name "__pycache__" -prune -exec rm -rf {} +
