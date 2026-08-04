@@ -1,6 +1,8 @@
 numpy
 pydantic>=2
 typing-extensions
+retry
+types-retry
 mypy
 flake8
 build
