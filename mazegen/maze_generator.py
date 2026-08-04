@@ -11,7 +11,15 @@ import subprocess
 
 
 class MazeGenerator:
-    def __init__(self, config: dict[str, Any] | None) -> None:
+    def __init__(self, config: dict[str, Any]) -> None:
+        """
+        Initialize a maze generator object.
+
+        Keyword arguments:
+
+        config: dictionary containing maze parameters(width, height, entry,
+        exit, output_file, seed, perfect)
+        """
         self.height = config['width']
         self.width = config['height']
         self.entry = config['entry']
@@ -32,9 +40,13 @@ class MazeGenerator:
         self.color_set = self.colors.change_color_set()
 
     def change_color_set(self) -> None:
+        """Rotates through 6 color sets. Switches to the next one."""
         self.color_set = self.colors.change_color_set()
 
     def animation_on_off(self) -> None:
+        """Alternate animation on and off.
+        Process of maze creation gets animated when on.
+        """
         if self.animation is False:
             self.animation = True
             self.show_path = False
@@ -42,6 +54,7 @@ class MazeGenerator:
             self.animation = False
 
     def show_or_hide_path(self) -> None:
+        """Shows maze solution path if hidden, hides it if shown."""
         if self.show_path is True:
             self.show_path = False
         else:
@@ -49,6 +62,9 @@ class MazeGenerator:
             self.animation = False
 
     def create_42_pattern(self) -> None:
+        """Creates 42 pattern in the middle of the maze.
+        Does not create a pattern if maze dimensions don't allow it.
+        """
         if self.maze.shape[1] <= 17 or self.maze.shape[0] <= 13:
             return
 
@@ -75,6 +91,15 @@ class MazeGenerator:
             self.maze[x, y] = 0
 
     def create_maze(self) -> None:
+        """
+        Generates a maze as a 2-dimensional array of ones and zeros,
+        representing walls and passages, respectively.
+
+        Does not return it, but keeps it as a class attribute easily
+        accessible to other methods.\n
+        To get the maze structure, as well as solution, refer to
+        method output_to_file().
+        """
         self.maze = np.ones((self.width * 2 + 1, self.height * 2 + 1),
                             dtype=np.int8)
         self.stages.clear()
@@ -123,8 +148,24 @@ class MazeGenerator:
 
         @retry(tries=10)
         def imperfect_maze() -> None:
+            """Creates a maze with random number of solutions.
+
+            Walls of the maze are randomly picked and removed when possible.
+            When randomly chosen walls fail the constraints for their removal,
+            for example in small mazes, method retries up to 10 times.
+            If it fails 10 times, reports that imperfect maze creation failed.
+            """
 
             def inspect_surounding(nx: int, ny: int, dx: int, dy: int) -> bool:
+                """When creating an imperfect maze, checks if a randomly picked
+                wall can be removed in a logical sense and maze boundaries.
+
+                Keyword arguments:
+
+                nx, ny: coordinates of wall to be inspected
+
+                dx, dy: direction coordinates from a passage towards the wall
+                """
                 if self.maze[nx, ny] != 1:
                     return False
                 if (nx + dx >= self.maze.shape[0]
@@ -168,6 +209,15 @@ class MazeGenerator:
                 return
 
     def output_to_file(self) -> None:
+        """Writes a maze in the output file using one hexadecimal
+        digit per cell, where each digit encodes which walls are closed:
+
+        Bit     Direction
+        0(LSB)  North
+        1       East
+        2       South
+        3       West
+        """
         with open(self.output_file, 'w') as f:
             for i in range(0, self.width):
                 ik = i * 2 + 1
@@ -184,9 +234,18 @@ class MazeGenerator:
             f.write(self.path_directions)
 
     def render(self) -> None:
+        """
+        Visual representation of the maze using ASCII rendering.
+        """
         color_set = self.color_set
 
         def render_step(maze: Any) -> None:
+            """Renders one state from a series of states in maze creation.
+
+            Keyword arguments:
+
+            maze: state of a maze
+            """
             for i in range(maze.shape[0]):
                 for j in range(maze.shape[1]):
                     if maze[i, j] == 1:
@@ -222,6 +281,16 @@ class MazeGenerator:
         self.user_prompt()
 
     def user_prompt(self) -> None:
+        """
+        Prompts options to a user.
+
+        Possible commands:\n
+        1 - Re-generate a new maze\n
+        2 - Show/hide path from entry to exit\n
+        3 - Change maze color set\n
+        4 - Animation on/off\n
+        q - Quit
+        """
         print("\n=== A-Maze-Ing===")
         print("1 - Re-generate a new maze")
         print("2 - Show/hide path from entry to exit")
