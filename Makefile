@@ -6,7 +6,7 @@
 #    By: kri- <kri-@student.42.fr>                  +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/07/28 14:03:33 by kri-              #+#    #+#              #
-#    Updated: 2026/08/05 15:16:57 by kri-             ###   ########.fr        #
+#    Updated: 2026/08/05 15:29:30 by kri-             ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -58,7 +58,7 @@ clean-venv:
 	test -n "$(VENV)" && test "$(VENV)" != "/" && rm -rf "$(VENV)"
 
 clean-pkg:
-	rm -rf build dist *.egg-info
+	rm -rf dist *.egg-info
 	rm -rf "$(TEST_ENV)"
 
 lint:
