@@ -11,7 +11,7 @@ import subprocess
 
 
 class MazeGenerator:
-    def __init__(self, config: dict[str, Any] | None) -> None:
+    def __init__(self, config: dict[str, Any]) -> None:
         self.height = config['width']
         self.width = config['height']
         self.entry = config['entry']
@@ -257,7 +257,14 @@ class MazeGenerator:
             self.render()
 
     def find_path_directions(self, path: list[tuple[int, int]]) -> None:
+        """
+        Find directions of every path position (N, S, E, W)) and
+        store them in self.path_directions (str)
 
+        Args:
+            list of logical path co-ordinates
+
+        """
         directions: dict[tuple[int, int], str] = {(1, 0): "E",
                                                   (-1, 0): "W",
                                                   (0, 1): "S",
@@ -272,7 +279,12 @@ class MazeGenerator:
 
     def convert_path_to_positions(self, path: list[tuple[int, int]]) -> None:
         """
-        Convert logical (x, y) to NumPy maze (row, column).
+        Convert logical (x, y) to NumPy maze (row, column) and store it in
+        self.path_positions for rendering
+
+        Args:
+            list of logical path co-ordinates
+
         """
         self.path_positions.clear()
         for x, y in path:
@@ -318,7 +330,7 @@ class MazeGenerator:
                     queue.append((nx, ny))
 
         if self.exit not in parent:
-            print("No path exists between entry and exit")
+            print("\nNo path exists between entry and exit")
             self.path_positions.clear()
             self.path_directions = ""
             return

@@ -1,8 +1,19 @@
-from mazegen import configuration, MazeGenerator
 import sys
+from mazegen import configuration, MazeGenerator
 
 
 def a_maze_ing() -> None:
+    """
+    Main entry point of the application.
+
+    Invokes functions to validate the received config.txt from command
+    line argument.
+    On successful input validation, maze is created, solved and
+    written to output file.
+    The maze is also displayed on teminal using render() which inturn
+    shows interactive menu for user actions
+    Incase of any exceptions, Error messages are displayed
+    """
     try:
         if len(sys.argv) != 2:
             raise Exception("Provide a valid configuration file."
