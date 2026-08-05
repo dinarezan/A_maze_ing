@@ -1,7 +1,17 @@
-WIDTH=35
-HEIGHT=20
-ENTRY=0,0
-EXIT=34,18
+# A-Maze-ing configuration file
+#Maze size
+WIDTH=25
+HEIGHT=12
+
+#Entry and Exit co-ordinates
+ENTRY=0,4
+EXIT=24,11
+
+# Output file
 OUTPUT_FILE=output_maze.txt
+
+#Maze Behaviour
 PERFECT=True
+
+# Optional settings
 SEED=
