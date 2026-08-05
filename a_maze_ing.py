@@ -10,8 +10,8 @@ def a_maze_ing() -> None:
                             "python3 a_maze_ing.py config.txt")
         config = configuration(sys.argv[1])
         if not config:
-            raise ValueError("Unable to create configuration \
-                             from the provided file.")
+            raise ValueError("Unable to create configuration"
+                             " from the provided file.")
         maze = MazeGenerator(config)
         maze.create_maze()
         maze.solve_maze()

@@ -144,8 +144,11 @@ def configuration(file: str) -> dict[str, Any] | None:
         print(f"{error_count} validation {plural} for Validator")
         for error in e.errors():
             field_name = " -> ".join(str(loc) for loc in error['loc'])
-            raw_msg = error['msg']
-            print(f"{field_name}: {raw_msg}")
+            raw_msg = str(error['msg'])
+            if not field_name:
+                print(raw_msg.removeprefix("Value error, "))
+            else:
+                print(f"{field_name}: {raw_msg}")
         return None
     except Exception as e:
         print(e)
