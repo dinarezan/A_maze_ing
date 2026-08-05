@@ -11,8 +11,10 @@ def read_config(file: str) -> dict[str, Any]:
     """
     config: dict[str, Any] = {}
     with open(file) as f:
-        lines = f.readlines()
+        lines: list[str] = f.readlines()
     for line in lines:
+        if line.startswith("#") or line.startswith("\n"):
+            continue
         pair = line.split(sep='=')
         if len(pair) != 2:
             raise Exception("Provide a key value pair formated the "
