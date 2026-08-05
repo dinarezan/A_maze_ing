@@ -16,7 +16,8 @@ authors = [
 dependencies = [
     "numpy",
     "pydantic>=2",
-    "typing-extensions"
+    "typing-extensions",
+	"retry"
 ]
 
 classifiers = [

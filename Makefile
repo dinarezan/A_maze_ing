@@ -6,7 +6,7 @@
 #    By: kri- <kri-@student.42.fr>                  +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/07/28 14:03:33 by kri-              #+#    #+#              #
-#    Updated: 2026/08/04 12:33:59 by kri-             ###   ########.fr        #
+#    Updated: 2026/08/05 15:16:57 by kri-             ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -20,8 +20,8 @@ REQUIREMENTS := requirements.txt
 
 PACKAGE_NAME := mazegen
 PACKAGE_VERSION := 1.0.0
-WHEEL_IN := dist/$(PACKAGE_NAME)-$(PACKAGE_VERSION)-py3-none-any.whl
-WHEEL_OUT := $(PACKAGE_NAME)-$(PACKAGE_VERSION)-py3-none-any.whl
+WHEEL := $(PACKAGE_NAME)-$(PACKAGE_VERSION)-py3-none-any.whl
+TEST_ENV := /tmp/mazegen-test-env
 
 install:
 	$(PYTHON) -m venv $(VENV)
@@ -34,22 +34,24 @@ run:
 debug:
 	$(VENV_PYTHON) -m pdb $(MAIN) $(CONFIG)
 
-build-pkg: clean-pkg
-	$(VENV_PYTHON) -m build
-	cp "$(WHEEL_IN)" "$(WHEEL_OUT)"
+build-pkg: clean-pkg install
+	rm -f mazegen-*.whl mazegen-*.tar.gz
+	$(VENV_PYTHON) -m build --outdir .
 
-install-pkg: build-pkg
-	$(VENV_PYTHON) -m pip install --force-reinstall "$(WHEEL_OUT)"
+install-pkg:
+	$(VENV_PYTHON) -m pip install --force-reinstall "$(WHEEL)"
 
-test-pkg: install-pkg
-	cd /tmp && $(CURDIR)/$(VENV_PYTHON) -c \
-		"from mazegen import MazeGenerator; print(MazeGenerator)"
+test-pkg:
+	rm -rf "$(TEST_ENV)"
+	$(PYTHON) -m venv "$(TEST_ENV)"
+	$(TEST_ENV)/bin/python3 -m pip install "$(WHEEL)"
+	cd /tmp && $(TEST_ENV)/bin/python3 -c \
+		"from mazegen import MazeGenerator; print(f'\033[32m Package import successful: {MazeGenerator}\033[0m')"
 
-clean:
+clean: clean-venv clean-pkg
 	find . -type d -name "__pycache__" -prune -exec rm -rf {} +
 	find . -type d -name ".mypy_cache" -prune -exec rm -rf {} +
 	find . -type d -name ".pytest_cache" -prune -exec rm -rf {} +
-	find . -type d -name ".ruff_cache" -prune -exec rm -rf {} +
 	find . -type f \( -name "*.pyc" -o -name "*.pyo" \) -delete
 
 clean-venv:
@@ -57,9 +59,7 @@ clean-venv:
 
 clean-pkg:
 	rm -rf build dist *.egg-info
-	rm -f mazegen-*.whl mazegen-*.tar.gz
-
-fclean: clean clean-pkg clean-venv
+	rm -rf "$(TEST_ENV)"
 
 lint:
 	$(VENV_PYTHON) -m flake8 . --exclude=$(VENV)
@@ -76,4 +76,4 @@ lint-strict:
 
 
 .PHONY: install run debug lint lint-strict build-pkg \
-install-pkg test-pkg clean clean-venv clean-pkg fclean
+install-pkg test-pkg clean clean-venv clean-pkg
