@@ -1,5 +1,8 @@
 class Colors:
     def __init__(self) -> None:
+        """
+        Initializing creates various colors attributes.
+        """
         self.reset = '\033[0m'
 
         # Soft / Low-Intensity Text Colors (Muted Foreground)
@@ -128,11 +131,20 @@ class Colors:
         ]
 
     def colorize(self, text: str, color_name: str) -> str:
-        """Add color to text/background and handle reset automatically"""
+        """Adds color to text or sets it to default when the color is not
+        found within the class attributes.\n
+        Keyword arguments:\n
+        text: text to be colored\n
+        color_name: name of the color
+        """
         color_code = getattr(self, color_name.lower(), '')
         return f"{color_code}{text}{self.reset}"
 
     def change_color_set(self) -> dict[str, str]:
+        """
+        Rotates through 6 color sets. Returns next color set every time
+        when called.
+        """
         current_set = self.sets[self._current_set_index % len(self.sets)]
         self._current_set_index += 1
         return current_set

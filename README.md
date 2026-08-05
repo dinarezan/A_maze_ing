@@ -3,9 +3,23 @@
 # A_Maze_ing
 
 ## Description
+**A-Maze-ing** is a Python maze generator. From a plain-text configuration
+file, it generates a maze on a rectangular grid, guarantees it is fully
+connected, embeds a visible **"42"** pattern made of closed-off cells, and
+writes the result to a file using a compact hexadecimal wall encoding.
 
+The maze can be generated as a *perfect* maze (exactly one path between
+entry and exit) or as an *imperfect* maze (extra walls removed to create
+loops and alternative paths, while never creating an open area wider than
+2 cells). The result is displayed as colored ASCII art directly in the
+terminal, together with a small interactive menu to regenerate the maze,
+show/hide the shortest solution path, and cycle through wall colors.
+
+The generation logic itself is packaged as a separate, reusable,
+pip-installable module (`mazegen`, see below) so it can be reused in other
+projects.
 ## Instructions
-
+priya
 ### Requirements
 
 - Python 3.10 or later
@@ -79,13 +93,16 @@ PERFECT=True
 ## Algorithms
 
 ### Maze Generation — DFS
+Depth-First Search (DFS) is a fundamental graph traversal algorithm that explores a graph or tree data structure as deeply as possible along each branch before backtracking to try unexplored paths. It uses a stack data structure (implicitly via recursion or explicitly via an iterative stack) and tracks visited nodes to prevent infinite loops caused by cycles.
 
+In this application, DFS is used to generate a maze. Given a block of walls only, it choses a random direction to create a path node. A node is added into the stack. For every node, further direction is randomised and has to satisfy maze constraints. When there is no possible blocks around the current node to explore, it backtracks to the last node that had unexplored neighbours. Eventually, whole maze gets visited and paths created, so the algorithm returns to the first node, emptying the stack.
 ### Pathfinding — BFS
-
+priya
 ## Design Choices
-
+Maze is initialized as a class attribute: 2-dimensional array containing only 1s representing walls. DFS algorithm creates path by turning 1s into 0s. Each node's coordinates are represented as a tuple (x, y). This approach makes differentiating walls from path simple, and having a maze as a class attribute makes it accessible to all methods within the class.
+DFS algorithm was chosen for maze generation because of its simplicity to write as a code.
 ## Reusable Module — mazegen
-
+priya
 ## Maze Representation
 Internally and during file exportation, each cell is encoded using a 4-bit hexadecimal value where each bit represents the presence of a wall.
 
@@ -105,7 +122,7 @@ Example:
 ---
 
 ### Visual Representation
-
+priya
 The maze is dynamically rendered in the terminal output utilizing:
 
 - ASCII walls (████, █)
@@ -117,8 +134,19 @@ The maze is dynamically rendered in the terminal output utilizing:
     - "42" pattern
 
 ---
-## Project management
+## Developer contributions
+drezan:
+- parsing the configuration and validation
+- error handling
+- maze generation algorithm
+- 42 pattern
+- color sets and ASCII rendering
+- writing to the output file
+- imperfect maze creation
 
+kpri-: feel free to repeat same things as I if you took part in them
 ## Resources
-
+Python's Path Through Mazes: A Journey of Creation and Solution (https://medium.com/@msgold/using-python-to-create-and-solve-mazes-672285723c96)
+Emojis (https://getemoji.com/)
 ## AI Usage
+priya

@@ -4,6 +4,11 @@ from typing_extensions import Self
 
 
 def read_config(file: str) -> dict[str, Any]:
+    """Reads a configuration file line by line,
+    spliting it into key:value pairs.
+    Returns configuration as a dictionary ready for use
+    or for optional pydatic validator.
+    """
     config: dict[str, Any] = {}
     with open(file) as f:
         lines = f.readlines()
@@ -17,6 +22,15 @@ def read_config(file: str) -> dict[str, Any]:
 
 
 class Validator(BaseModel):
+    """Initializes a pydantic Validator object with arguments:\n
+    width: int\n
+    height: int\n
+    entry: tuple[int, int]\n
+    exit: tuple[int, int]\n
+    output_file: str\n
+    perfect: bool\n
+    seed: int | None = None\n
+    """
     width: int = Field(ge=1, le=200)
     height: int = Field(ge=1, le=200)
     entry: tuple[int, int]
@@ -28,6 +42,13 @@ class Validator(BaseModel):
     @model_validator(mode='before')
     @classmethod
     def create_tuple(cls, data: Any) -> Any:
+        """
+        @model_validator(mode='before')
+        @classmethod
+
+        Checks exit and entry values and turns them into a tuple.\n
+        Raises a ValueError if coordinates do not consist of 2 inetegers.
+        """
         check = ['entry', 'exit']
         for key in check:
             if key in data and isinstance(data[key], str):
@@ -42,6 +63,14 @@ class Validator(BaseModel):
     @model_validator(mode='before')
     @classmethod
     def no_seed(cls, data: Any) -> Any:
+        """
+        @model_validator(mode='before')
+        @classmethod
+
+        If seed is not provided, sets it to None.
+        If seed is provided, transforms it to integer, sending for further
+        validation.
+        """
         seed = data['seed']
         if seed != '':
             data['seed'] = int(seed)
@@ -53,6 +82,12 @@ class Validator(BaseModel):
 
     @model_validator(mode='after')
     def empty_string(self) -> Self:
+        """
+        @model_validator(mode='after')
+
+        Raises a ValueError if if a non .txt output_file is provided.\n
+        If no output_file is provided, sets it to default maze.txt
+        """
         if self.output_file == '':
             self.output_file = 'maze.txt'
         elif '.' not in self.output_file:
@@ -68,6 +103,12 @@ class Validator(BaseModel):
 
     @model_validator(mode='after')
     def coordinates(self) -> Self:
+        """
+        @model_validator(mode='after)
+
+        Raises a ValueError if entry and exit coordinates are equal or
+        out of the bounds of the maze.
+        """
         a, b = self.entry
         c, d = self.exit
         if a < 0 or b < 0:
@@ -86,6 +127,13 @@ class Validator(BaseModel):
 
 
 def configuration(file: str) -> dict[str, Any] | None:
+    """
+    Reads from a file given as an argument and returns fully validated
+    dictionary of maze parameters, ready to be initialized into
+    the MazeGenerator.\n
+    On error returns None. Function's return value should be checked before
+    passing it to the MazeGenerator.
+    """
     try:
         config = read_config(file)
         validator = Validator(**config)
@@ -96,8 +144,11 @@ def configuration(file: str) -> dict[str, Any] | None:
         print(f"{error_count} validation {plural} for Validator")
         for error in e.errors():
             field_name = " -> ".join(str(loc) for loc in error['loc'])
-            raw_msg = error['msg']
-            print(f"{field_name}: {raw_msg}")
+            raw_msg = str(error['msg'])
+            if not field_name:
+                print(raw_msg.removeprefix("Value error, "))
+            else:
+                print(f"{field_name}: {raw_msg}")
         return None
     except Exception as e:
         print(e)
